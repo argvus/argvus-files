@@ -9,6 +9,8 @@ ARGVUS Files has two parts. Both are written in Rust with GTK 4, and both run on
 
 ARGVUS Files is an independent project. It works without the ARGVUS desktop. With the `argvus` package, it uses the ARGVUS theme and language, and `argvus files` starts the file manager.
 
+The user guide is [docs/en/index.md](docs/en/index.md). Its other languages are kept under `docs/`, one folder for each locale.
+
 ## File manager
 
 Open ARGVUS Files from the application menu, or run `argvus-files` in a terminal. Each command starts its own window.
@@ -273,7 +275,7 @@ To use the chooser, a portal configuration must prefer it. `argvus-portal` provi
 ## Integration with ARGVUS
 
 - `argvus files` starts the file manager. It needs the `argvus` package.
-- Superfile stays the default file manager. To use ARGVUS Files for folders, choose it in Control Center > Default applications.
+- Superfile stays the default file manager. To use ARGVUS Files for folders, choose it in Control Center > Default Apps.
 - ARGVUS Files does not register `org.freedesktop.FileManager1`. Applications cannot ask it to show a file. `argvus-files --select FILE` shows a file in its folder.
 
 ## Data location

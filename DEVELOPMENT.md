@@ -262,7 +262,7 @@ Run them with `make test`, or one crate with `cargo test -p argvus-files-core`.
 
 ## Documentation
 
-This repository has no `docs/` folder. The user-facing description and the usage are in `README.md`, and the contributor notes are in this file. Update both in the same change whenever a key, a setting, a command, a path or a behavior changes.
+The user guide is `docs/<locale>/index.md`, one page for each of the 18 locales (`ar`, `bn-BD`, `de`, `en`, `es`, `fr`, `hi-IN`, `id-ID`, `it`, `ja`, `ko`, `pt-br`, `pt-pt`, `ru`, `tr-TR`, `ur-PK`, `vi-VN`, `zh-cn`), and all of them must describe the same behavior. The short usage is in `README.md`, and the contributor notes are in this file. Update all of them in the same change whenever a key, a setting, a command, a path or a behavior changes.
 
 ## Changelog and release
 
