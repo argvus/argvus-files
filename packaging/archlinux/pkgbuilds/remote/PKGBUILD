@@ -1,0 +1,72 @@
+# Maintainer: William C. Canin
+pkgname=argvus-files
+_backend=xdg-desktop-portal-argvus
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="ARGVUS Files: the file chooser of the ARGVUS desktop portal"
+arch=('x86_64')
+url="https://github.com/argvus/argvus-files"
+license=('GPL-3.0-only')
+# Independent of the desktop: ARGVUS only adds its theme and language. A portal
+# configuration must prefer it (`argvus-portal` does).
+depends=(
+  'gcc-libs'
+  'gdk-pixbuf2'
+  'glib2'
+  'glibc'
+  'gtk4'
+  'pango'
+  'xdg-desktop-portal'
+)
+optdepends=(
+  'argvus: ARGVUS theme and language'
+  'gvfs: devices in the list of places'
+)
+makedepends=('cargo' 'gtk4-layer-shell' 'pkgconf')
+options=('!debug')
+# The shared crates come from a fixed argvus commit, so a rebuild of the same
+# release reads the same sources. Update it together with Cargo.lock.
+_argvus_commit=2801b07b31970aa6d8982b69fe33cdcd56777949
+source=(
+  "${pkgname}-${pkgver}.tar.gz::${url}/archive/refs/tags/v${pkgver}.tar.gz"
+  "argvus-${_argvus_commit}.tar.gz::https://github.com/argvus/argvus/archive/${_argvus_commit}.tar.gz"
+)
+sha256sums=()
+
+_source_dir() {
+  printf '%s\n' "${srcdir}/${pkgname}-${pkgver}"
+}
+
+prepare() {
+  # The workspace reads shared crates from `../argvus/crates`.
+  ln -sfn "argvus-${_argvus_commit}" "${srcdir}/argvus"
+}
+
+build() {
+  cd "$(_source_dir)"
+  export RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=${srcdir}=."
+  cargo build --workspace --release --locked
+}
+
+check() {
+  cd "$(_source_dir)"
+  export RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=${srcdir}=."
+  cargo test --workspace --release --locked
+  "target/release/${_backend}" --help >/dev/null
+}
+
+package() {
+  cd "$(_source_dir)"
+
+  # xdg-desktop-portal starts it through D-Bus; it is not a command to run.
+  install -Dm755 "target/release/${_backend}" "${pkgdir}/usr/lib/${_backend}"
+
+  # Portal description, D-Bus and systemd activation, and i18n catalogs.
+  (
+    cd packaging/archlinux/src || exit 1
+    find usr -type f ! -name .gitkeep -exec install -Dm644 '{}' "${pkgdir}/{}" ';'
+  )
+  install -Dm644 README.md "${pkgdir}/usr/share/doc/${pkgname}/README.md"
+
+  install -Dm644 "LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+}

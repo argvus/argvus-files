@@ -1,0 +1,23 @@
+[package]
+name = "argvus-files-widgets"
+description = "GTK 4 parts that show folders, shared by the windows of ARGVUS Files"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[lib]
+name = "argvus_files_widgets"
+path = "src/lib.rs"
+
+[dependencies]
+argvus-files-core.workspace = true
+argvus-theme.workspace = true
+gtk.workspace = true
+log.workspace = true
+ratatui.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

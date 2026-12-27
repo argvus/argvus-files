@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=org.freedesktop.impl.portal.desktop.argvus
+Exec=/usr/lib/xdg-desktop-portal-argvus
+SystemdService=xdg-desktop-portal-argvus.service

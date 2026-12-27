@@ -1,0 +1,10 @@
+[Unit]
+Description=Portal service (ARGVUS file chooser)
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=dbus
+BusName=org.freedesktop.impl.portal.desktop.argvus
+ExecStart=/usr/lib/xdg-desktop-portal-argvus
+Slice=session.slice

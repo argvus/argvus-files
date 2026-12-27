@@ -1,0 +1,25 @@
+[package]
+name = "argvus-files-portal"
+description = "File chooser of the desktop portal, in the ARGVUS style"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "xdg-desktop-portal-argvus"
+path = "src/main.rs"
+
+[dependencies]
+argvus-files-core.workspace = true
+argvus-files-widgets.workspace = true
+argvus-theme-selector.workspace = true
+env_logger.workspace = true
+gdk-wayland.workspace = true
+gtk.workspace = true
+log.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
