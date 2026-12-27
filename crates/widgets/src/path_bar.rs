@@ -23,7 +23,7 @@ impl PathBar {
       .build();
     // The end of a long path is the part that matters.
     let is_reversed = root.direction() == gtk::TextDirection::Rtl;
-    root.hadjustment().connect_changed(move |adjustment| {
+    let show_end = move |adjustment: &gtk::Adjustment| {
       let adjustment = adjustment.clone();
       // The bar still decides its size here, and would undo the move.
       glib::idle_add_local_once(move || {
@@ -33,7 +33,10 @@ impl PathBar {
           adjustment.upper() - adjustment.page_size()
         });
       });
-    });
+    };
+    root.hadjustment().connect_changed(show_end);
+    // Hiding the bar moves it back to the start.
+    root.connect_map(move |root| show_end(&root.hadjustment()));
     Self {
       root,
       steps,

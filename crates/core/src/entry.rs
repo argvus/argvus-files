@@ -10,6 +10,16 @@ use std::time::SystemTime;
 use unicode_normalization::UnicodeNormalization;
 use unicode_normalization::char::is_combining_mark;
 
+/// Whether a file stands for another one.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum Link {
+  #[default]
+  None,
+  Working,
+  /// Its target does not exist or cannot be reached.
+  Broken,
+}
+
 /// One file or folder.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Entry {
@@ -22,6 +32,10 @@ pub struct Entry {
   pub is_hidden: bool,
   pub size: u64,
   pub modified: Option<SystemTime>,
+  pub link: Link,
+  /// What kind of file it is, in the language of the user. Whoever knows the
+  /// media types fills it.
+  pub kind: String,
   /// `label` in the form names are compared.
   key: Vec<NamePart>,
 }
@@ -31,19 +45,50 @@ impl Entry {
   /// is an error, like a file that disappeared.
   pub fn read(path: PathBuf) -> io::Result<Self> {
     let metadata = fs::metadata(&path)?;
+    let is_link = fs::symlink_metadata(&path).is_ok_and(|own| own.is_symlink());
+    let link = if is_link { Link::Working } else { Link::None };
+    Ok(Self::new(path, &metadata, link))
+  }
+
+  /// Like [`Entry::read`], but a broken link is described as it is, so that it
+  /// can be seen and removed.
+  pub fn read_any(path: PathBuf) -> io::Result<Self> {
+    match Self::read(path.clone()) {
+      Ok(entry) => Ok(entry),
+      Err(error) => {
+        let metadata = fs::symlink_metadata(&path).map_err(|_| error)?;
+        let link = if metadata.is_symlink() {
+          Link::Broken
+        } else {
+          Link::None
+        };
+        Ok(Self::new(path, &metadata, link))
+      }
+    }
+  }
+
+  fn new(path: PathBuf, metadata: &fs::Metadata, link: Link) -> Self {
     let name = path
       .file_name()
       .map_or_else(|| path.clone().into_os_string(), OsString::from);
     let label = name.to_string_lossy().into_owned();
-    Ok(Self {
+    Self {
       key: name_key(&label),
       is_hidden: label.starts_with('.'),
       is_folder: metadata.is_dir(),
       size: metadata.len(),
       modified: metadata.modified().ok(),
+      link,
+      kind: String::new(),
       label,
       path,
-    })
+    }
+  }
+
+  /// Shows another name, such as the one a file had before the trash.
+  pub fn rename(&mut self, label: String) {
+    self.key = name_key(&label);
+    self.label = label;
   }
 }
 
@@ -62,12 +107,27 @@ pub fn read_folder(folder: &Path) -> io::Result<Vec<Entry>> {
   )
 }
 
+/// Everything in `folder`, broken links included, in no particular order.
+///
+/// # Errors
+///
+/// Fails when the folder itself cannot be read.
+pub fn read_whole_folder(folder: &Path) -> io::Result<Vec<Entry>> {
+  Ok(
+    fs::read_dir(folder)?
+      .filter_map(Result::ok)
+      .filter_map(|item| Entry::read_any(item.path()).ok())
+      .collect(),
+  )
+}
+
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum SortBy {
   #[default]
   Name,
   Size,
+  Kind,
   Modified,
 }
 
@@ -81,18 +141,26 @@ pub struct Sort {
 impl Sort {
   /// Folders come first in both directions; equal files follow their names.
   pub fn compare(self, left: &Entry, right: &Entry) -> Ordering {
+    right
+      .is_folder
+      .cmp(&left.is_folder)
+      .then(self.compare_mixed(left, right))
+  }
+
+  /// Like [`Sort::compare`], with folders among the files.
+  pub fn compare_mixed(self, left: &Entry, right: &Entry) -> Ordering {
     let by_name = || left.key.cmp(&right.key).then(left.path.cmp(&right.path));
     let ordering = match self.by {
       SortBy::Name => by_name(),
       SortBy::Size => left.size.cmp(&right.size).then_with(by_name),
+      SortBy::Kind => left.kind.cmp(&right.kind).then_with(by_name),
       SortBy::Modified => left.modified.cmp(&right.modified).then_with(by_name),
     };
-    let ordering = if self.is_descending {
+    if self.is_descending {
       ordering.reverse()
     } else {
       ordering
-    };
-    right.is_folder.cmp(&left.is_folder).then(ordering)
+    }
   }
 }
 
@@ -126,7 +194,7 @@ fn name_key(name: &str) -> Vec<NamePart> {
 }
 
 /// Lower case letters without accents, so `Álbum` is near `album`.
-fn without_accents(text: &str) -> String {
+pub fn without_accents(text: &str) -> String {
   text
     .to_lowercase()
     .nfd()
@@ -188,6 +256,21 @@ mod tests {
     let entries = read_folder(folder.path()).unwrap();
     assert_eq!(entries.len(), 2);
     assert!(entries.iter().all(|entry| entry.is_folder));
+    let whole = read_whole_folder(folder.path()).unwrap();
+    let link_of = |name: &str| whole.iter().find(|entry| entry.label == name).unwrap().link;
+    assert_eq!(link_of("real"), Link::None);
+    assert_eq!(link_of("link"), Link::Working);
+    assert_eq!(link_of("broken"), Link::Broken);
+  }
+
+  #[test]
+  fn folders_may_be_among_the_files() {
+    let folder = tempfile::tempdir().unwrap();
+    fs::write(folder.path().join("a"), "").unwrap();
+    fs::create_dir(folder.path().join("b")).unwrap();
+    let mut entries = read_folder(folder.path()).unwrap();
+    entries.sort_by(|left, right| Sort::default().compare_mixed(left, right));
+    assert_eq!(entries[0].label, "a");
   }
 
   #[test]

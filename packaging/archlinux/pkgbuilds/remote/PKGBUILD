@@ -3,24 +3,27 @@ pkgname=argvus-files
 _backend=xdg-desktop-portal-argvus
 pkgver=0.1.0
 pkgrel=1
-pkgdesc="ARGVUS Files: the file chooser of the ARGVUS desktop portal"
+pkgdesc="ARGVUS Files: file manager, and file chooser of the ARGVUS desktop portal"
 arch=('x86_64')
 url="https://github.com/argvus/argvus-files"
 license=('GPL-3.0-only')
-# Independent of the desktop: ARGVUS only adds its theme and language. A portal
-# configuration must prefer it (`argvus-portal` does).
+# Independent of the desktop: ARGVUS only adds its theme, language and the
+# `argvus files` command. A portal configuration must prefer its chooser
+# (`argvus-portal` does).
 depends=(
   'gcc-libs'
   'gdk-pixbuf2'
   'glib2'
   'glibc'
   'gtk4'
+  'hicolor-icon-theme'
+  'libarchive'
   'pango'
   'xdg-desktop-portal'
 )
 optdepends=(
-  'argvus: ARGVUS theme and language'
-  'gvfs: devices in the list of places'
+  'argvus: ARGVUS theme and language, and the argvus files command'
+  'gvfs: trash, devices and network places'
 )
 makedepends=('cargo' 'gtk4-layer-shell' 'pkgconf')
 options=('!debug')
@@ -52,16 +55,29 @@ check() {
   cd "$(_source_dir)"
   export RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=${srcdir}=."
   cargo test --workspace --release --locked
+  "target/release/${pkgname}" --help >/dev/null
   "target/release/${_backend}" --help >/dev/null
 }
 
 package() {
   cd "$(_source_dir)"
 
+  # Public command; the ARGVUS dispatcher finds it on PATH for `argvus files`.
+  install -Dm755 "target/release/${pkgname}" "${pkgdir}/usr/bin/${pkgname}"
+  local shell path
+  for shell in bash:bash-completion/completions/{} zsh:zsh/site-functions/_{} \
+    fish:fish/vendor_completions.d/{}.fish; do
+    path="${pkgdir}/usr/share/${shell#*:}"
+    path="${path//'{}'/"${pkgname}"}"
+    install -d "${path%/*}"
+    "target/release/${pkgname}" --completions "${shell%%:*}" >"$path"
+  done
+
   # xdg-desktop-portal starts it through D-Bus; it is not a command to run.
   install -Dm755 "target/release/${_backend}" "${pkgdir}/usr/lib/${_backend}"
 
-  # Portal description, D-Bus and systemd activation, and i18n catalogs.
+  # Desktop entry, AppStream data, icons, portal description, D-Bus and systemd
+  # activation, and i18n catalogs.
   (
     cd packaging/archlinux/src || exit 1
     find usr -type f ! -name .gitkeep -exec install -Dm644 '{}' "${pkgdir}/{}" ';'

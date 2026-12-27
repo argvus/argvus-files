@@ -8,7 +8,6 @@
 mod chooser;
 mod extras;
 mod inspect;
-mod prompt;
 mod service;
 mod wire;
 

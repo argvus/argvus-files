@@ -1,0 +1,23 @@
+[package]
+name = "argvus-files-platform"
+description = "Files, trash, devices and running operations of ARGVUS Files, without a toolkit"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[lib]
+name = "argvus_files_platform"
+path = "src/lib.rs"
+
+[dependencies]
+argvus-files-core.workspace = true
+async-channel.workspace = true
+gio.workspace = true
+log.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

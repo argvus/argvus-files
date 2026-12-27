@@ -20,6 +20,13 @@ pub fn label(text: &str, classes: &[&str]) -> gtk::Label {
     .build()
 }
 
+/// A text of several words, wide enough not to become a column of letters.
+pub fn paragraph(text: &str, classes: &[&str]) -> gtk::Label {
+  let paragraph = label(text, classes);
+  paragraph.set_width_chars(30);
+  paragraph
+}
+
 /// The name of the field beside it, always in one line.
 pub fn field_name(text: &str, classes: &[&str]) -> gtk::Label {
   let name = label(text, classes);

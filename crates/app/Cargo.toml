@@ -1,0 +1,28 @@
+[package]
+name = "argvus-files"
+description = "File manager of the ARGVUS desktop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "argvus-files"
+path = "src/main.rs"
+
+[dependencies]
+argvus-files-core.workspace = true
+argvus-files-platform.workspace = true
+argvus-files-widgets.workspace = true
+argvus-theme-selector.workspace = true
+async-channel.workspace = true
+clap.workspace = true
+clap_complete.workspace = true
+env_logger.workspace = true
+gtk.workspace = true
+log.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

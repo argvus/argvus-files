@@ -5,13 +5,12 @@
 //! order, and when a file is chosen, so the next one opens the same way.
 
 use crate::entry::Sort;
+use crate::state_file;
 use serde::{Deserialize, Serialize};
-use std::env;
-use std::fs;
 use std::io;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
-const FILE: &str = "argvus/files/chooser.toml";
+const FILE: &str = "chooser.toml";
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -35,50 +34,19 @@ pub struct Settings {
 impl Settings {
   /// The saved state, or the defaults when there is none to read.
   pub fn load() -> Self {
-    file_path().map_or_else(Self::default, |path| Self::read(&path))
+    state_file::load(FILE)
   }
 
   pub fn save(&self) -> io::Result<()> {
-    let path = file_path().ok_or_else(|| io::Error::other("HOME is not set"))?;
-    self.write(&path)
+    state_file::save(FILE, self)
   }
-
-  fn read(path: &Path) -> Self {
-    let Ok(text) = fs::read_to_string(path) else {
-      return Self::default();
-    };
-    toml::from_str(&text).unwrap_or_else(|error| {
-      log::warn!("{} is not valid: {error}", path.display());
-      Self::default()
-    })
-  }
-
-  fn write(&self, path: &Path) -> io::Result<()> {
-    if let Some(folder) = path.parent() {
-      fs::create_dir_all(folder)?;
-    }
-    // A reader never sees half a file.
-    let temporary = path.with_extension("toml.new");
-    fs::write(&temporary, toml::to_string(self).map_err(io::Error::other)?)?;
-    fs::rename(temporary, path)
-  }
-}
-
-fn file_path() -> Option<PathBuf> {
-  let absolute = |name| {
-    env::var_os(name)
-      .map(PathBuf::from)
-      .filter(|path| path.is_absolute())
-  };
-  absolute("XDG_STATE_HOME")
-    .or_else(|| absolute("HOME").map(|home| home.join(".local/state")))
-    .map(|folder| folder.join(FILE))
 }
 
 #[cfg(test)]
 mod tests {
   use super::*;
   use crate::entry::SortBy;
+  use std::fs;
 
   #[test]
   fn the_state_survives_a_restart() {
@@ -93,8 +61,8 @@ mod tests {
         is_descending: true,
       },
     };
-    settings.write(&path).unwrap();
-    assert_eq!(Settings::read(&path), settings);
+    state_file::write(&path, &settings).unwrap();
+    assert_eq!(state_file::read::<Settings>(&path), settings);
   }
 
   #[test]
@@ -102,9 +70,9 @@ mod tests {
     let folder = tempfile::tempdir().unwrap();
     let path = folder.path().join("chooser.toml");
     fs::write(&path, "shows_hidden = true").unwrap();
-    assert!(Settings::read(&path).shows_hidden);
-    assert_eq!(Settings::read(&path).sort, Sort::default());
+    assert!(state_file::read::<Settings>(&path).shows_hidden);
+    assert_eq!(state_file::read::<Settings>(&path).sort, Sort::default());
     fs::write(&path, "view = 3").unwrap();
-    assert_eq!(Settings::read(&path), Settings::default());
+    assert_eq!(state_file::read::<Settings>(&path), Settings::default());
   }
 }

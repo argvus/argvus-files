@@ -2,23 +2,26 @@
 
 use crate::extras::Extras;
 use crate::inspect::{Target, create_folder, free_paths, inspect};
-use crate::prompt::Prompt;
 use crate::wire::display_name;
+use argvus_files_core::history::History;
 use argvus_files_core::name;
 use argvus_files_core::request::{Outcome, Purpose, Request, Selection};
 use argvus_files_core::settings::{Settings, View};
 use argvus_files_core::texts::Texts;
+use argvus_files_platform::item::{Item, read_items, read_paths};
 use argvus_files_widgets::controls::{
   button, column, field_name, icon_button, label, line, prepare_entry,
 };
 use argvus_files_widgets::folder_view::{Event, FolderView};
-use argvus_files_widgets::item::{Item, read_items, read_paths};
 use argvus_files_widgets::path_bar::PathBar;
-use argvus_files_widgets::places::{Place, Places};
+use argvus_files_widgets::places::{Place, PlaceEvent, Places};
+use argvus_files_widgets::prompt::{Prompt, select_stem};
+use argvus_files_widgets::recent::recent_files;
 use argvus_files_widgets::style;
+use argvus_files_widgets::watch::FolderWatch;
 use argvus_theme_selector::picker;
 use gtk::prelude::*;
-use gtk::{gdk, gio, glib};
+use gtk::{gdk, glib};
 use std::cell::{Cell, RefCell};
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
@@ -27,12 +30,8 @@ use std::time::Duration;
 
 /// Largest size of the window; `picker` already limits it to the screen.
 const LARGEST_SIZE: (i32, i32) = (1080, 700);
-/// Changes in the folder are read together after this time.
-const FOLDER_CHANGE_TIME: Duration = Duration::from_millis(400);
 /// Time for the compositor to place the window.
 const FLOAT_TIME: Duration = Duration::from_millis(200);
-/// Recent files listed, newest first.
-const LARGEST_RECENT: usize = 200;
 
 /// Children of the stack that shows the path or the field to write one.
 const STEPS: &str = "steps";
@@ -42,10 +41,8 @@ const WRITTEN: &str = "written";
 type OnEnd = Box<dyn FnOnce(Outcome)>;
 
 struct State {
-  place: Place,
-  back: Vec<Place>,
-  forward: Vec<Place>,
-  /// Everything read from `place`, before the filters.
+  history: History<Place>,
+  /// Everything read from the open place, before the filters.
   items: Vec<Item>,
   settings: Settings,
 }
@@ -58,8 +55,7 @@ pub struct Chooser {
   state: RefCell<State>,
   /// Number of the last folder asked for; older answers are dropped.
   reading: Cell<u64>,
-  monitor: RefCell<Option<gio::FileMonitor>>,
-  folder_change: RefCell<Option<glib::SourceId>>,
+  watch: RefCell<Option<FolderWatch>>,
   on_end: RefCell<Option<OnEnd>>,
   files: FolderView,
   places: Places,
@@ -127,15 +123,15 @@ impl Chooser {
       icon_button(icon, &texts.tr(name), act(action))
     };
     let reported = this.clone();
-    let files = FolderView::new(&texts, request.purpose.is_multiple(), move |event| {
+    let files = FolderView::new(&texts, request.purpose.is_multiple(), false, move |event| {
       if let Some(chooser) = reported.upgrade() {
         chooser.files_changed(event);
       }
     });
     let opened = this.clone();
     let has_recent = matches!(request.purpose, Purpose::OpenFiles { .. });
-    let places = Places::new(&texts, has_recent, move |place| {
-      if let Some(chooser) = opened.upgrade() {
+    let places = Places::new(&texts, has_recent, false, move |event| {
+      if let (Some(chooser), PlaceEvent::Open(place)) = (opened.upgrade(), event) {
         chooser.go(place);
         chooser.focus_files();
       }
@@ -196,15 +192,12 @@ impl Chooser {
         .build(),
       home: glib::home_dir(),
       state: RefCell::new(State {
-        place: Place::Folder(PathBuf::from("/")),
-        back: Vec::new(),
-        forward: Vec::new(),
+        history: History::new(Place::Folder(PathBuf::from("/"))),
         items: Vec::new(),
         settings,
       }),
       reading: Cell::default(),
-      monitor: RefCell::default(),
-      folder_change: RefCell::default(),
+      watch: RefCell::default(),
       on_end: RefCell::new(Some(Box::new(on_end))),
       files,
       places,
@@ -213,7 +206,7 @@ impl Chooser {
       path_entry,
       search,
       name,
-      prompt: Prompt::new(),
+      prompt: Prompt::default(),
       extras,
       notice: label("", &["files-notice"]),
       bottom: line(8),
@@ -335,7 +328,12 @@ impl Chooser {
       .flatten()
       .find(|folder| folder.is_dir())
       .unwrap_or_else(|| self.home.clone());
-    self.load(Place::Folder(first), Vec::new());
+    self
+      .state
+      .borrow_mut()
+      .history
+      .replace(Place::Folder(first));
+    self.load(Vec::new());
     if let (Some(entry), Purpose::Save { name }) = (&self.name, &self.request.purpose) {
       entry.set_text(&display_name(name));
       let this = Rc::downgrade(self);
@@ -372,12 +370,7 @@ impl Chooser {
     self.window.present();
     if let Some(entry) = &self.name {
       entry.grab_focus();
-      // The extension is rarely what changes.
-      let text = entry.text();
-      let stem = Path::new(text.as_str())
-        .file_stem()
-        .map_or(0, |stem| stem.to_string_lossy().chars().count());
-      entry.select_region(0, i32::try_from(stem).unwrap_or(-1));
+      select_stem(entry);
     }
   }
 
@@ -408,14 +401,9 @@ impl Chooser {
     let Some(on_end) = self.on_end.take() else {
       return;
     };
-    if let Some(source) = self.folder_change.take() {
-      source.remove();
-    }
-    if let Some(monitor) = self.monitor.take() {
-      monitor.cancel();
-    }
+    self.watch.replace(None);
     if matches!(outcome, Outcome::Selected(_))
-      && let Place::Folder(folder) = &self.state.borrow().place
+      && let Place::Folder(folder) = self.state.borrow().history.current()
     {
       self.save_settings(Some(folder.clone()));
     }
@@ -451,44 +439,21 @@ impl Chooser {
   }
 
   fn go_selecting(self: &Rc<Self>, place: Place, selected: Vec<PathBuf>) {
-    {
-      let mut state = self.state.borrow_mut();
-      if state.place != place {
-        let previous = state.place.clone();
-        state.back.push(previous);
-        state.forward.clear();
-      }
-    }
-    self.load(place, selected);
+    self.state.borrow_mut().history.visit(place);
+    self.load(selected);
   }
 
   fn go_back(self: &Rc<Self>) {
-    let previous = {
-      let mut state = self.state.borrow_mut();
-      let previous = state.back.pop();
-      if previous.is_some() {
-        let current = state.place.clone();
-        state.forward.push(current);
-      }
-      previous
-    };
-    if let Some(place) = previous {
-      self.load(place, Vec::new());
+    let has_moved = self.state.borrow_mut().history.go_back();
+    if has_moved {
+      self.load(Vec::new());
     }
   }
 
   fn go_forward(self: &Rc<Self>) {
-    let next = {
-      let mut state = self.state.borrow_mut();
-      let next = state.forward.pop();
-      if next.is_some() {
-        let current = state.place.clone();
-        state.back.push(current);
-      }
-      next
-    };
-    if let Some(place) = next {
-      self.load(place, Vec::new());
+    let has_moved = self.state.borrow_mut().history.go_forward();
+    if has_moved {
+      self.load(Vec::new());
     }
   }
 
@@ -501,31 +466,32 @@ impl Chooser {
   }
 
   fn folder(&self) -> Option<PathBuf> {
-    match &self.state.borrow().place {
+    match self.state.borrow().history.current() {
       Place::Folder(folder) => Some(folder.clone()),
-      Place::Recent => None,
+      Place::Recent | Place::Trash => None,
     }
   }
 
-  fn load(self: &Rc<Self>, place: Place, selected: Vec<PathBuf>) {
+  /// Shows the current place of the history.
+  fn load(self: &Rc<Self>, selected: Vec<PathBuf>) {
     self.prompt.close();
     self.hide_notice();
     self.show_path_steps();
     self.search.set_text("");
-    {
+    let place = {
       let mut state = self.state.borrow_mut();
-      state.place = place.clone();
       state.items.clear();
-      self.back.set_sensitive(!state.back.is_empty());
-      self.forward.set_sensitive(!state.forward.is_empty());
-    }
+      self.back.set_sensitive(state.history.can_go_back());
+      self.forward.set_sensitive(state.history.can_go_forward());
+      state.history.current().clone()
+    };
     self.places.mark(&place);
     match &place {
       Place::Folder(folder) => {
         self.path_bar.show(folder, &self.home);
         self.up.set_sensitive(folder.parent().is_some());
       }
-      Place::Recent => {
+      Place::Recent | Place::Trash => {
         self.path_bar.show_name(&self.texts.tr("place.recent"));
         self.up.set_sensitive(false);
       }
@@ -542,12 +508,12 @@ impl Chooser {
   fn read(self: &Rc<Self>, selected: Vec<PathBuf>, is_new: bool) {
     let number = self.reading.get() + 1;
     self.reading.set(number);
-    let place = self.state.borrow().place.clone();
+    let place = self.state.borrow().history.current().clone();
     let this = Rc::downgrade(self);
     glib::spawn_future_local(async move {
       let items = match place {
         Place::Folder(folder) => read_items(&folder).await,
-        Place::Recent => Ok(read_paths(recent_files()).await),
+        Place::Recent | Place::Trash => Ok(read_paths(recent_files()).await),
       };
       let Some(chooser) = this.upgrade() else {
         return;
@@ -598,7 +564,7 @@ impl Chooser {
       .filter()
       .and_then(|position| self.request.filters.get(position));
     let state = self.state.borrow();
-    let is_recent = state.place == Place::Recent;
+    let is_recent = *state.history.current() == Place::Recent;
     let mut items: Vec<Item> = state
       .items
       .iter()
@@ -627,44 +593,16 @@ impl Chooser {
   }
 
   fn watch(self: &Rc<Self>, place: &Place) {
-    if let Some(monitor) = self.monitor.take() {
-      monitor.cancel();
-    }
     let Place::Folder(folder) = place else {
+      self.watch.replace(None);
       return;
     };
-    let monitor = gio::File::for_path(folder)
-      .monitor_directory(gio::FileMonitorFlags::WATCH_MOVES, gio::Cancellable::NONE);
-    let monitor = match monitor {
-      Ok(monitor) => monitor,
-      Err(error) => {
-        log::info!("the folder is not followed: {error}");
-        return;
-      }
-    };
     let this = Rc::downgrade(self);
-    monitor.connect_changed(move |_, _, _, _| {
+    self.watch.replace(FolderWatch::new(folder, move || {
       if let Some(chooser) = this.upgrade() {
-        chooser.folder_changed();
-      }
-    });
-    self.monitor.replace(Some(monitor));
-  }
-
-  fn folder_changed(self: &Rc<Self>) {
-    // A reading already waits; a folder that changes all the time is still
-    // read at this pace.
-    if self.folder_change.borrow().is_some() {
-      return;
-    }
-    let this = Rc::downgrade(self);
-    let source = glib::timeout_add_local_once(FOLDER_CHANGE_TIME, move || {
-      if let Some(chooser) = this.upgrade() {
-        chooser.folder_change.replace(None);
         chooser.read(chooser.selected_paths(), false);
       }
-    });
-    self.folder_change.replace(Some(source));
+    }));
   }
 
   // What the user does.
@@ -686,6 +624,7 @@ impl Chooser {
         self.save_settings(None);
         self.refresh(&self.selected_paths());
       }
+      Event::Menu { .. } | Event::Dropped { .. } => {}
     }
   }
 
@@ -827,6 +766,7 @@ impl Chooser {
     let (cancelled, named) = (Rc::downgrade(self), Rc::downgrade(self));
     self.prompt.ask_name(
       &self.texts.tr("folder.name"),
+      "",
       &self.texts.tr("action.create"),
       &self.texts,
       move || {
@@ -1155,20 +1095,4 @@ impl Chooser {
       .set_sensitive(can_accept && !self.prompt.is_open());
     self.bottom.set_visible(!self.prompt.is_open());
   }
-}
-
-/// Files other applications opened lately, newest first.
-fn recent_files() -> Vec<PathBuf> {
-  let mut recent: Vec<_> = gtk::RecentManager::default()
-    .items()
-    .into_iter()
-    .filter(gtk::RecentInfo::is_local)
-    .filter_map(|info| {
-      let path = gio::File::for_uri(&info.uri()).path()?;
-      Some((info.modified().to_unix(), path))
-    })
-    .collect();
-  recent.sort_by_key(|(time, _)| std::cmp::Reverse(*time));
-  recent.truncate(LARGEST_RECENT);
-  recent.into_iter().map(|(_, path)| path).collect()
 }

@@ -5,8 +5,10 @@
 
 pub mod controls;
 pub mod folder_view;
-pub mod item;
 pub mod path_bar;
 pub mod places;
+pub mod prompt;
+pub mod recent;
 pub mod style;
-mod thumbnails;
+pub mod thumbnails;
+pub mod watch;

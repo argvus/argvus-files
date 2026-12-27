@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.argvus.Files</id>
+  <name>ARGVUS Files</name>
+  <summary>Open folders and manage files</summary>
+  <summary xml:lang="ar">فتح المجلدات وإدارة الملفات</summary>
+  <summary xml:lang="bn-BD">ফোল্ডার খুলুন ও ফাইল পরিচালনা করুন</summary>
+  <summary xml:lang="de">Ordner öffnen und Dateien verwalten</summary>
+  <summary xml:lang="es">Abrir carpetas y gestionar archivos</summary>
+  <summary xml:lang="fr">Ouvrir des dossiers et gérer des fichiers</summary>
+  <summary xml:lang="hi">फ़ोल्डर खोलें और फ़ाइलें प्रबंधित करें</summary>
+  <summary xml:lang="id">Buka folder dan kelola berkas</summary>
+  <summary xml:lang="it">Apri cartelle e gestisci file</summary>
+  <summary xml:lang="ja">フォルダーを開いてファイルを管理します</summary>
+  <summary xml:lang="ko">폴더를 열고 파일을 관리합니다</summary>
+  <summary xml:lang="pt">Abra pastas e gira ficheiros</summary>
+  <summary xml:lang="pt-BR">Abra pastas e gerencie arquivos</summary>
+  <summary xml:lang="ru">Открывайте папки и управляйте файлами</summary>
+  <summary xml:lang="tr">Klasörleri açın ve dosyaları yönetin</summary>
+  <summary xml:lang="ur">فولڈر کھولیں اور فائلوں کا نظم کریں</summary>
+  <summary xml:lang="vi">Mở thư mục và quản lý tệp</summary>
+  <summary xml:lang="zh-CN">打开文件夹并管理文件</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <developer id="org.argvus">
+    <name>ARGVUS</name>
+  </developer>
+  <description>
+    <p>Shows folders in tabs and in two panes, and copies, moves, renames, compresses and deletes files, with undo, search, preview, trash, devices and network places.</p>
+    <p>Everything works from the keyboard and with the mouse.</p>
+  </description>
+  <launchable type="desktop-id">org.argvus.Files.desktop</launchable>
+  <url type="homepage">https://github.com/argvus/argvus-files</url>
+  <provides>
+    <binary>argvus-files</binary>
+  </provides>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-12-27"/>
+  </releases>
+</component>

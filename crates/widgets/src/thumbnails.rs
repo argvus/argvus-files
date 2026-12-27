@@ -1,6 +1,6 @@
 //! Small images of the files in view, read in the background.
 
-use crate::item::Item;
+use argvus_files_platform::item::Item;
 use gtk::gdk_pixbuf::Pixbuf;
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
@@ -20,8 +20,8 @@ const LARGEST_FILE: u64 = 64 * 1024 * 1024;
 /// size that does not fit in memory.
 const LARGEST_AREA: i64 = 120_000_000;
 
-/// A picture is known by its file and the time of its last change.
-type Key = (PathBuf, Option<SystemTime>);
+/// A picture is known by its file, the time of its last change and its size.
+type Key = (PathBuf, Option<SystemTime>, i32);
 
 struct Waiting {
   key: Key,
@@ -44,7 +44,7 @@ impl Thumbnails {
     if entry.is_folder || entry.size > LARGEST_FILE {
       return;
     }
-    let key = (entry.path.clone(), entry.modified);
+    let key = (entry.path.clone(), entry.modified, side);
     if let Some(known) = self.known.borrow().get(&key) {
       if let Some(texture) = known {
         picture.set_paintable(Some(texture));
@@ -59,7 +59,7 @@ impl Thumbnails {
       self.running.set(self.running.get() + 1);
       let thumbnails = Rc::clone(self);
       glib::spawn_future_local(async move {
-        thumbnails.load_waiting(side).await;
+        thumbnails.load_waiting().await;
         thumbnails.running.set(thumbnails.running.get() - 1);
       });
     }
@@ -75,13 +75,13 @@ impl Thumbnails {
     });
   }
 
-  async fn load_waiting(&self, side: i32) {
+  async fn load_waiting(&self) {
     loop {
       let next = self.waiting.borrow_mut().pop();
       let Some(Waiting { key, picture }) = next else {
         return;
       };
-      let path = key.0.clone();
+      let (path, side) = (key.0.clone(), key.2);
       // Twice the size stays sharp on scaled screens.
       let texture = gio::spawn_blocking(move || read(&path, side * 2))
         .await
@@ -108,7 +108,9 @@ pub fn cell_name(path: &Path) -> glib::GString {
   gio::File::for_path(path).uri()
 }
 
-fn read(path: &Path, side: i32) -> Option<gdk::Texture> {
+/// The image of a file, no larger than `side`. Call it outside the thread of
+/// the window.
+pub fn read(path: &Path, side: i32) -> Option<gdk::Texture> {
   let file = shared_thumbnail(path).or_else(|| is_image(path).then(|| path.to_path_buf()))?;
   let (_, width, height) = Pixbuf::file_info(&file)?;
   if i64::from(width) * i64::from(height) > LARGEST_AREA {
