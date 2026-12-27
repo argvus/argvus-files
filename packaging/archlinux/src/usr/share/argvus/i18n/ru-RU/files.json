@@ -167,5 +167,22 @@
   "status.free": "Свободно: {size}",
   "status.items": "Объектов: {count}",
   "status.selected": "Выделено: {count}",
-  "trash.question": "Удалить навсегда объекты в корзине ({count})? Это нельзя отменить."
+  "trash.question": "Удалить навсегда объекты в корзине ({count})? Это нельзя отменить.",
+  "action.folder_color": "Цвет этой папки",
+  "action.folder_colors": "Цвет всех папок",
+  "color.default": "По умолчанию",
+  "color.theme": "Цвет темы",
+  "color.blue": "Синий",
+  "color.cyan": "Голубой",
+  "color.green": "Зелёный",
+  "color.yellow": "Жёлтый",
+  "color.orange": "Оранжевый",
+  "color.red": "Красный",
+  "color.pink": "Розовый",
+  "color.purple": "Фиолетовый",
+  "color.brown": "Коричневый",
+  "color.gray": "Серый",
+  "color.hint_own": "Только для выбранных папок. «По умолчанию» следует цвету всех папок.",
+  "color.hint_general": "Для всех папок без собственного цвета. «По умолчанию» даёт каждому виду папок свой цвет.",
+  "notice.color_failed": "Не удалось сохранить цвет"
 }

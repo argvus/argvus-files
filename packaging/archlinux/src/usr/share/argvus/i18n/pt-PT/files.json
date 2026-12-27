@@ -167,5 +167,22 @@
   "status.free": "{size} livres",
   "status.items": "Itens: {count}",
   "status.selected": "Selecionados: {count}",
-  "trash.question": "Eliminar permanentemente os itens do lixo ({count})? Não é possível anular."
+  "trash.question": "Eliminar permanentemente os itens do lixo ({count})? Não é possível anular.",
+  "action.folder_color": "Cor desta pasta",
+  "action.folder_colors": "Cor de todas as pastas",
+  "color.default": "Predefinição",
+  "color.theme": "Cor do tema",
+  "color.blue": "Azul",
+  "color.cyan": "Ciano",
+  "color.green": "Verde",
+  "color.yellow": "Amarelo",
+  "color.orange": "Laranja",
+  "color.red": "Vermelho",
+  "color.pink": "Cor-de-rosa",
+  "color.purple": "Roxo",
+  "color.brown": "Castanho",
+  "color.gray": "Cinzento",
+  "color.hint_own": "Só para as pastas selecionadas. Predefinição segue a cor de todas as pastas.",
+  "color.hint_general": "Para todas as pastas sem cor própria. Predefinição dá a cada tipo de pasta a sua cor.",
+  "notice.color_failed": "Não foi possível guardar a cor"
 }

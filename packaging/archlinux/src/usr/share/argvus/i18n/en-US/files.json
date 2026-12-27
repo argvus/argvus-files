@@ -167,5 +167,22 @@
   "status.free": "{size} free",
   "status.items": "Items: {count}",
   "status.selected": "Selected: {count}",
-  "trash.question": "Delete the items in the trash permanently ({count})? This cannot be undone."
+  "trash.question": "Delete the items in the trash permanently ({count})? This cannot be undone.",
+  "action.folder_color": "Color of this folder",
+  "action.folder_colors": "Color of all folders",
+  "color.default": "Default",
+  "color.theme": "Theme color",
+  "color.blue": "Blue",
+  "color.cyan": "Cyan",
+  "color.green": "Green",
+  "color.yellow": "Yellow",
+  "color.orange": "Orange",
+  "color.red": "Red",
+  "color.pink": "Pink",
+  "color.purple": "Purple",
+  "color.brown": "Brown",
+  "color.gray": "Gray",
+  "color.hint_own": "Only for the chosen folders. Default follows the color of all folders.",
+  "color.hint_general": "For every folder without its own color. Default gives each kind of folder its color.",
+  "notice.color_failed": "The color could not be saved"
 }

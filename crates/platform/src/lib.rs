@@ -8,6 +8,7 @@
 
 pub mod archive;
 pub mod bookmarks;
+pub mod icon;
 pub mod item;
 pub mod job;
 pub mod launch;

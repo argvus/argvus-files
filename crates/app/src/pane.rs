@@ -9,6 +9,7 @@ use argvus_files_platform::item::{Item, read_paths, read_whole_items};
 use argvus_files_platform::{bookmarks, trash};
 use argvus_files_widgets::controls::column;
 use argvus_files_widgets::folder_view::{Event, FolderView};
+use argvus_files_widgets::icons::Icons;
 use argvus_files_widgets::places::Place;
 use argvus_files_widgets::recent::recent_files;
 use argvus_files_widgets::watch::FolderWatch;
@@ -77,12 +78,13 @@ impl Pane {
   pub fn new(
     place: Place,
     texts: &Rc<Texts>,
+    icons: &Rc<Icons>,
     preferences: &Rc<RefCell<Preferences>>,
     on_event: impl Fn(&Rc<Self>, PaneEvent) + 'static,
   ) -> Rc<Self> {
     let pane = Rc::new_cyclic(|this: &std::rc::Weak<Self>| {
       let reported = this.clone();
-      let files = FolderView::new(texts, true, true, move |event| {
+      let files = FolderView::new(texts, icons, true, true, move |event| {
         if let Some(pane) = reported.upgrade() {
           pane.files_changed(event);
         }

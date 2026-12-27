@@ -5,6 +5,7 @@
 pub mod batch_rename;
 pub mod entry;
 pub mod filter;
+pub mod folder_colors;
 pub mod history;
 pub mod name;
 pub mod operation;

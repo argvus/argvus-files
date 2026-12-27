@@ -4,3 +4,5 @@
 # ARGVUS_I18N_DIR already set in the environment wins.
 [env]
 ARGVUS_I18N_DIR = { value = "packaging/archlinux/src/usr/share/argvus/i18n", relative = true }
+# The drawings of this tree, for the same reason.
+ARGVUS_FILES_ICONS_DIR = { value = "packaging/archlinux/src/usr/share/argvus/files/icons", relative = true }

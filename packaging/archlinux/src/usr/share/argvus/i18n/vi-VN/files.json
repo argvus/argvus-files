@@ -167,5 +167,22 @@
   "status.free": "Còn trống {size}",
   "status.items": "Mục: {count}",
   "status.selected": "Đã chọn: {count}",
-  "trash.question": "Xóa vĩnh viễn các mục trong thùng rác ({count})? Không thể hoàn tác."
+  "trash.question": "Xóa vĩnh viễn các mục trong thùng rác ({count})? Không thể hoàn tác.",
+  "action.folder_color": "Màu của thư mục này",
+  "action.folder_colors": "Màu của mọi thư mục",
+  "color.default": "Mặc định",
+  "color.theme": "Màu của giao diện",
+  "color.blue": "Xanh dương",
+  "color.cyan": "Xanh lơ",
+  "color.green": "Xanh lá",
+  "color.yellow": "Vàng",
+  "color.orange": "Cam",
+  "color.red": "Đỏ",
+  "color.pink": "Hồng",
+  "color.purple": "Tím",
+  "color.brown": "Nâu",
+  "color.gray": "Xám",
+  "color.hint_own": "Chỉ cho các thư mục đã chọn. Mặc định theo màu của mọi thư mục.",
+  "color.hint_general": "Cho mọi thư mục không có màu riêng. Mặc định cho mỗi loại thư mục màu của nó.",
+  "notice.color_failed": "Không thể lưu màu"
 }

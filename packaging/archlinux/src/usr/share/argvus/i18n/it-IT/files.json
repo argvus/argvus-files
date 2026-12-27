@@ -167,5 +167,22 @@
   "status.free": "{size} liberi",
   "status.items": "Elementi: {count}",
   "status.selected": "Selezionati: {count}",
-  "trash.question": "Eliminare definitivamente gli elementi del cestino ({count})? Non si può annullare."
+  "trash.question": "Eliminare definitivamente gli elementi del cestino ({count})? Non si può annullare.",
+  "action.folder_color": "Colore di questa cartella",
+  "action.folder_colors": "Colore di tutte le cartelle",
+  "color.default": "Predefinito",
+  "color.theme": "Colore del tema",
+  "color.blue": "Blu",
+  "color.cyan": "Ciano",
+  "color.green": "Verde",
+  "color.yellow": "Giallo",
+  "color.orange": "Arancione",
+  "color.red": "Rosso",
+  "color.pink": "Rosa",
+  "color.purple": "Viola",
+  "color.brown": "Marrone",
+  "color.gray": "Grigio",
+  "color.hint_own": "Solo per le cartelle selezionate. Predefinito segue il colore di tutte le cartelle.",
+  "color.hint_general": "Per tutte le cartelle senza un colore proprio. Predefinito dà a ogni tipo di cartella il suo colore.",
+  "notice.color_failed": "Impossibile salvare il colore"
 }

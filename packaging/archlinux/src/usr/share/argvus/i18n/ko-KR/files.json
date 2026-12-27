@@ -167,5 +167,22 @@
   "status.free": "{size} 남음",
   "status.items": "항목: {count}",
   "status.selected": "선택: {count}",
-  "trash.question": "휴지통의 항목({count})을 영구 삭제할까요? 되돌릴 수 없습니다."
+  "trash.question": "휴지통의 항목({count})을 영구 삭제할까요? 되돌릴 수 없습니다.",
+  "action.folder_color": "이 폴더의 색",
+  "action.folder_colors": "모든 폴더의 색",
+  "color.default": "기본값",
+  "color.theme": "테마 색",
+  "color.blue": "파랑",
+  "color.cyan": "청록",
+  "color.green": "초록",
+  "color.yellow": "노랑",
+  "color.orange": "주황",
+  "color.red": "빨강",
+  "color.pink": "분홍",
+  "color.purple": "보라",
+  "color.brown": "갈색",
+  "color.gray": "회색",
+  "color.hint_own": "선택한 폴더에만 적용됩니다. 기본값은 모든 폴더의 색을 따릅니다.",
+  "color.hint_general": "자체 색이 없는 모든 폴더에 적용됩니다. 기본값은 폴더 종류마다 고유한 색을 사용합니다.",
+  "notice.color_failed": "색을 저장할 수 없습니다"
 }

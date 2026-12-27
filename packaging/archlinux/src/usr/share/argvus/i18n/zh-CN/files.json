@@ -167,5 +167,22 @@
   "status.free": "可用 {size}",
   "status.items": "项目：{count}",
   "status.selected": "已选择：{count}",
-  "trash.question": "要永久删除回收站中的项目（{count}）吗？此操作无法撤销。"
+  "trash.question": "要永久删除回收站中的项目（{count}）吗？此操作无法撤销。",
+  "action.folder_color": "此文件夹的颜色",
+  "action.folder_colors": "所有文件夹的颜色",
+  "color.default": "默认",
+  "color.theme": "主题颜色",
+  "color.blue": "蓝色",
+  "color.cyan": "青色",
+  "color.green": "绿色",
+  "color.yellow": "黄色",
+  "color.orange": "橙色",
+  "color.red": "红色",
+  "color.pink": "粉色",
+  "color.purple": "紫色",
+  "color.brown": "棕色",
+  "color.gray": "灰色",
+  "color.hint_own": "仅用于所选文件夹。默认使用所有文件夹的颜色。",
+  "color.hint_general": "用于所有没有单独颜色的文件夹。默认按文件夹类型使用各自的颜色。",
+  "notice.color_failed": "无法保存颜色"
 }

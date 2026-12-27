@@ -13,6 +13,7 @@ pub enum Action {
   OpenWith,
   Preview,
   Properties,
+  FolderColor,
   Terminal,
   NewFolder,
   NewFile,
@@ -59,6 +60,7 @@ pub enum Action {
   ZoomReset,
   Hidden,
   FoldersFirst,
+  FolderColors,
   Places,
   KeepTabs,
   Commands,
@@ -122,6 +124,7 @@ pub const COMMANDS: &[Command] = &[
     "action.properties",
     &["<Alt>Return", "<Alt>KP_Enter"],
   ),
+  files(Action::FolderColor, "action.folder_color", &[]),
   window(Action::Terminal, "action.terminal", &["F4"]),
   window(
     Action::NewFolder,
@@ -228,6 +231,7 @@ pub const COMMANDS: &[Command] = &[
   ),
   window(Action::Hidden, "action.hidden", &["<Control>h"]),
   window(Action::FoldersFirst, "action.folders_first", &[]),
+  window(Action::FolderColors, "action.folder_colors", &[]),
   window(Action::Places, "action.places", &["F9"]),
   window(Action::KeepTabs, "action.keep_tabs", &[]),
   window(

@@ -167,5 +167,22 @@
   "status.free": "{size} boş",
   "status.items": "Öğe: {count}",
   "status.selected": "Seçili: {count}",
-  "trash.question": "Çöp kutusundaki öğeler ({count}) kalıcı olarak silinsin mi? Bu geri alınamaz."
+  "trash.question": "Çöp kutusundaki öğeler ({count}) kalıcı olarak silinsin mi? Bu geri alınamaz.",
+  "action.folder_color": "Bu klasörün rengi",
+  "action.folder_colors": "Tüm klasörlerin rengi",
+  "color.default": "Varsayılan",
+  "color.theme": "Tema rengi",
+  "color.blue": "Mavi",
+  "color.cyan": "Camgöbeği",
+  "color.green": "Yeşil",
+  "color.yellow": "Sarı",
+  "color.orange": "Turuncu",
+  "color.red": "Kırmızı",
+  "color.pink": "Pembe",
+  "color.purple": "Mor",
+  "color.brown": "Kahverengi",
+  "color.gray": "Gri",
+  "color.hint_own": "Yalnızca seçilen klasörler için. Varsayılan, tüm klasörlerin rengini izler.",
+  "color.hint_general": "Kendi rengi olmayan tüm klasörler için. Varsayılan, her klasör türüne kendi rengini verir.",
+  "notice.color_failed": "Renk kaydedilemedi"
 }

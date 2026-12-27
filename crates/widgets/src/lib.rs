@@ -5,6 +5,7 @@
 
 pub mod controls;
 pub mod folder_view;
+pub mod icons;
 pub mod path_bar;
 pub mod places;
 pub mod prompt;

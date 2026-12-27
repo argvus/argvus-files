@@ -1,6 +1,7 @@
 //! The files of a folder, as a table or as a grid of images.
 
 use crate::controls::{column, line};
+use crate::icons::Icons;
 use crate::thumbnails::{Thumbnails, cell_name};
 use argvus_files_core::entry::{Link, Sort, SortBy};
 use argvus_files_core::preferences::ZOOM_LEVELS;
@@ -18,7 +19,7 @@ const LIST: &str = "list";
 const GRID: &str = "grid";
 const MESSAGE: &str = "message";
 /// Sizes of the images, by zoom level.
-const LIST_ICONS: [i32; ZOOM_LEVELS] = [16, 18, 20, 28, 40];
+const LIST_ICONS: [i32; ZOOM_LEVELS] = [16, 20, 24, 32, 48];
 const GRID_ICONS: [i32; ZOOM_LEVELS] = [48, 64, 96, 128, 192];
 const FIRST_ZOOM: usize = 2;
 /// Classes that the program puts on cells and rows.
@@ -69,6 +70,7 @@ pub struct FolderView {
 /// What the cells need to show a file.
 #[derive(Clone)]
 struct Cells {
+  icons: Rc<Icons>,
   thumbnails: Rc<Thumbnails>,
   selection: gtk::SelectionModel,
   is_draggable: bool,
@@ -80,6 +82,7 @@ impl FolderView {
   /// asks for menus.
   pub fn new(
     texts: &Texts,
+    icons: &Rc<Icons>,
     is_multiple: bool,
     is_manager: bool,
     on_event: impl Fn(Event) + 'static,
@@ -98,6 +101,7 @@ impl FolderView {
     };
     let is_updating = Rc::new(Cell::new(false));
     let cells = Cells {
+      icons: Rc::clone(icons),
       thumbnails: Rc::default(),
       selection: selection.clone(),
       is_draggable: is_manager,
@@ -790,7 +794,7 @@ fn cell_factory(
     name.set_tooltip_text(Some(&item.entry.label));
     cell.set_accessible_label(&item.entry.label);
     image.set_widget_name(&cell_name(&item.entry.path));
-    image.set_from_gicon(&item.icon());
+    shown.icons.show(&item, &image, side);
     if let Some(content) = cell.child() {
       mark(&content, CUT, shown.cut.borrow().contains(&item.entry.path));
       mark(&content, "files-link", item.entry.link != Link::None);

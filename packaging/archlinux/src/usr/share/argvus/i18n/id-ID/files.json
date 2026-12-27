@@ -167,5 +167,22 @@
   "status.free": "{size} kosong",
   "status.items": "Item: {count}",
   "status.selected": "Dipilih: {count}",
-  "trash.question": "Hapus permanen item di tempat sampah ({count})? Ini tidak dapat diurungkan."
+  "trash.question": "Hapus permanen item di tempat sampah ({count})? Ini tidak dapat diurungkan.",
+  "action.folder_color": "Warna folder ini",
+  "action.folder_colors": "Warna semua folder",
+  "color.default": "Bawaan",
+  "color.theme": "Warna tema",
+  "color.blue": "Biru",
+  "color.cyan": "Sian",
+  "color.green": "Hijau",
+  "color.yellow": "Kuning",
+  "color.orange": "Oranye",
+  "color.red": "Merah",
+  "color.pink": "Merah muda",
+  "color.purple": "Ungu",
+  "color.brown": "Cokelat",
+  "color.gray": "Abu-abu",
+  "color.hint_own": "Hanya untuk folder yang dipilih. Bawaan mengikuti warna semua folder.",
+  "color.hint_general": "Untuk semua folder tanpa warna sendiri. Bawaan memberi setiap jenis folder warnanya.",
+  "notice.color_failed": "Warna tidak dapat disimpan"
 }

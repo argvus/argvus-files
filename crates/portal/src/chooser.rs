@@ -13,6 +13,7 @@ use argvus_files_widgets::controls::{
   button, column, field_name, icon_button, label, line, prepare_entry,
 };
 use argvus_files_widgets::folder_view::{Event, FolderView};
+use argvus_files_widgets::icons::{self, Icons};
 use argvus_files_widgets::path_bar::PathBar;
 use argvus_files_widgets::places::{Place, PlaceEvent, Places};
 use argvus_files_widgets::prompt::{Prompt, select_stem};
@@ -123,11 +124,17 @@ impl Chooser {
       icon_button(icon, &texts.tr(name), act(action))
     };
     let reported = this.clone();
-    let files = FolderView::new(&texts, request.purpose.is_multiple(), false, move |event| {
-      if let Some(chooser) = reported.upgrade() {
-        chooser.files_changed(event);
-      }
-    });
+    let files = FolderView::new(
+      &texts,
+      &Rc::new(Icons::load()),
+      request.purpose.is_multiple(),
+      false,
+      move |event| {
+        if let Some(chooser) = reported.upgrade() {
+          chooser.files_changed(event);
+        }
+      },
+    );
     let opened = this.clone();
     let has_recent = matches!(request.purpose, Purpose::OpenFiles { .. });
     let places = Places::new(&texts, has_recent, false, move |event| {
@@ -846,10 +853,11 @@ impl Chooser {
       self.hidden.remove_css_class("files-active");
     }
     // The button shows the view it changes to.
-    self.view.set_icon_name(match state.settings.view {
+    let view = match state.settings.view {
       View::List => "view-grid-symbolic",
       View::Grid => "view-list-symbolic",
-    });
+    };
+    icons::set_button_icon(&self.view, view);
   }
 
   // The path written by hand.

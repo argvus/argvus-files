@@ -3,6 +3,7 @@
 use argvus_files_core::operation::{Cancel, measure};
 use argvus_files_core::texts::Texts;
 use argvus_files_platform::item::Item;
+use argvus_files_widgets::icons::Icons;
 use argvus_files_widgets::thumbnails;
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
@@ -13,6 +14,7 @@ use std::rc::Rc;
 
 /// The start of a text that is shown.
 const LARGEST_TEXT: u64 = 128 * 1024;
+const ICON: i32 = 128;
 const LARGEST_IMAGE: i32 = 1600;
 
 enum Look {
@@ -22,8 +24,9 @@ enum Look {
 }
 
 /// Fills `frame` with what `item` holds, when it is read.
-pub fn show(frame: &gtk::ScrolledWindow, texts: &Rc<Texts>, item: &Item) {
+pub fn show(frame: &gtk::ScrolledWindow, texts: &Rc<Texts>, icons: &Rc<Icons>, item: &Item) {
   let (frame, texts, item) = (frame.downgrade(), Rc::clone(texts), item.clone());
+  let icons = Rc::clone(icons);
   glib::spawn_future_local(async move {
     let child: gtk::Widget = if item.entry.is_folder {
       let paths = vec![item.entry.path.clone()];
@@ -38,7 +41,7 @@ pub fn show(frame: &gtk::ScrolledWindow, texts: &Rc<Texts>, item: &Item) {
           ("size", glib::format_size(content.bytes).to_string()),
         ],
       );
-      icon_with(&item, &text)
+      icon_with(&icons, &item, &text)
     } else {
       let path = item.entry.path.clone();
       let is_text = gio::content_type_is_mime_type(&item.content_type, "text/plain");
@@ -63,7 +66,7 @@ pub fn show(frame: &gtk::ScrolledWindow, texts: &Rc<Texts>, item: &Item) {
           .upcast(),
         Look::Nothing => {
           let size = glib::format_size(item.entry.size);
-          icon_with(&item, &format!("{}\n{size}", item.entry.kind))
+          icon_with(&icons, &item, &format!("{}\n{size}", item.entry.kind))
         }
       }
     };
@@ -82,14 +85,14 @@ pub fn address(path: &Path) -> glib::GString {
   gio::File::for_path(path).uri()
 }
 
-fn icon_with(item: &Item, text: &str) -> gtk::Widget {
+fn icon_with(icons: &Icons, item: &Item, text: &str) -> gtk::Widget {
   let content = argvus_files_widgets::controls::column(16);
   content.set_valign(gtk::Align::Center);
   let icon = gtk::Image::builder()
-    .gicon(&item.icon())
-    .pixel_size(96)
+    .pixel_size(ICON)
     .css_classes(["row-icon"])
     .build();
+  icons.show(item, &icon, ICON);
   content.append(&icon);
   content.append(
     &gtk::Label::builder()

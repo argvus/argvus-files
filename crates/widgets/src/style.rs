@@ -1,6 +1,7 @@
 //! What the shared picker frame does not style, in the colors of the ARGVUS
 //! theme.
 
+use argvus_files_core::folder_colors::Rgb;
 use argvus_theme::Theme;
 use gtk::prelude::*;
 use ratatui::style::Color;
@@ -75,6 +76,10 @@ pub fn install(window: &impl IsA<gtk::Widget>) {
     .argvus-picker popover.menu modelbutton:hover, .argvus-picker popover.menu modelbutton:selected, .argvus-picker popover.menu modelbutton:focus {{ background: alpha({accent}, .3); color: {text}; }}
     .argvus-picker popover.menu modelbutton accelerator {{ color: {muted}; }}
     .argvus-picker popover.menu separator {{ background: alpha(currentColor, .2); margin: 4px 2px; }}
+    .argvus-picker flowbox.files-colors > flowboxchild {{ border: 1px solid transparent; border-radius: {radius}; padding: 10px 6px; }}
+    .argvus-picker flowbox.files-colors > flowboxchild:hover {{ background: alpha(currentColor, .08); }}
+    .argvus-picker flowbox.files-colors > flowboxchild:selected {{ background: alpha({accent}, .23); border-color: {accent}; color: inherit; }}
+    .argvus-picker flowbox.files-colors > flowboxchild:focus-visible {{ outline: 2px solid {accent}; outline-offset: -2px; }}
     .argvus-picker .files-notice {{ color: {error}; font-weight: bold; }}
     "
   );
@@ -89,8 +94,15 @@ pub fn install(window: &impl IsA<gtk::Widget>) {
 
 /// A theme color for CSS. Themes give RGB; anything else follows the text.
 fn css_color(color: Color) -> String {
+  rgb(color).map_or_else(
+    || "currentColor".to_owned(),
+    |[red, green, blue]| format!("#{red:02x}{green:02x}{blue:02x}"),
+  )
+}
+
+pub fn rgb(color: Color) -> Option<Rgb> {
   match color {
-    Color::Rgb(red, green, blue) => format!("#{red:02x}{green:02x}{blue:02x}"),
-    _ => "currentColor".to_owned(),
+    Color::Rgb(red, green, blue) => Some([red, green, blue]),
+    _ => None,
   }
 }

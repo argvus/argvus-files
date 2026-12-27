@@ -1,5 +1,6 @@
 //! What a folder holds, and the order it is shown in.
 
+use rustix::fs::Access;
 use serde::{Deserialize, Serialize};
 use std::cmp::Ordering;
 use std::ffi::OsString;
@@ -30,6 +31,8 @@ pub struct Entry {
   /// Whether it is a folder, or a link to one.
   pub is_folder: bool,
   pub is_hidden: bool,
+  /// A folder whose content the user cannot see.
+  pub is_locked: bool,
   pub size: u64,
   pub modified: Option<SystemTime>,
   pub link: Link,
@@ -75,6 +78,8 @@ impl Entry {
     Self {
       key: name_key(&label),
       is_hidden: label.starts_with('.'),
+      is_locked: metadata.is_dir()
+        && rustix::fs::access(&path, Access::READ_OK | Access::EXEC_OK).is_err(),
       is_folder: metadata.is_dir(),
       size: metadata.len(),
       modified: metadata.modified().ok(),

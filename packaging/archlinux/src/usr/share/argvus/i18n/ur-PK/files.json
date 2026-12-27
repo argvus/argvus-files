@@ -167,5 +167,22 @@
   "status.free": "{size} خالی",
   "status.items": "آئٹم: {count}",
   "status.selected": "منتخب: {count}",
-  "trash.question": "ردی کی ٹوکری کے آئٹم ({count}) مستقل حذف کریں؟ یہ واپس نہیں ہو سکتا۔"
+  "trash.question": "ردی کی ٹوکری کے آئٹم ({count}) مستقل حذف کریں؟ یہ واپس نہیں ہو سکتا۔",
+  "action.folder_color": "اس فولڈر کا رنگ",
+  "action.folder_colors": "تمام فولڈرز کا رنگ",
+  "color.default": "طے شدہ",
+  "color.theme": "تھیم کا رنگ",
+  "color.blue": "نیلا",
+  "color.cyan": "فیروزی",
+  "color.green": "سبز",
+  "color.yellow": "پیلا",
+  "color.orange": "نارنجی",
+  "color.red": "سرخ",
+  "color.pink": "گلابی",
+  "color.purple": "جامنی",
+  "color.brown": "بھورا",
+  "color.gray": "سرمئی",
+  "color.hint_own": "صرف منتخب فولڈرز کے لیے۔ طے شدہ تمام فولڈرز کے رنگ کی پیروی کرتا ہے۔",
+  "color.hint_general": "ان تمام فولڈرز کے لیے جن کا اپنا رنگ نہیں۔ طے شدہ ہر قسم کے فولڈر کو اس کا رنگ دیتا ہے۔",
+  "notice.color_failed": "رنگ محفوظ نہیں ہو سکا"
 }

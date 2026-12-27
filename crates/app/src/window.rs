@@ -15,6 +15,7 @@ use argvus_files_platform::job::Task;
 use argvus_files_widgets::controls::{
   column, icon_button, label, line, paragraph, prepare_entry, remove_children,
 };
+use argvus_files_widgets::icons::{self, Icons};
 use argvus_files_widgets::path_bar::PathBar;
 use argvus_files_widgets::places::{Place, PlaceEvent, Places};
 use argvus_files_widgets::prompt::Prompt;
@@ -64,6 +65,7 @@ impl Tab {
 pub struct Window {
   pub window: gtk::ApplicationWindow,
   pub texts: Rc<Texts>,
+  pub icons: Rc<Icons>,
   pub preferences: Rc<RefCell<Preferences>>,
   pub jobs: Rc<Jobs>,
   pub prompt: Prompt,
@@ -219,6 +221,7 @@ impl Window {
       is_narrow: Cell::default(),
       asking: RefCell::default(),
       is_leaving: Cell::default(),
+      icons: Rc::new(Icons::load()),
       preferences,
       texts,
     }
@@ -263,7 +266,9 @@ impl Window {
     toolbar.append(&search);
     toolbar.append(&self.view);
     let menu = gtk::MenuButton::builder()
-      .icon_name("open-menu-symbolic")
+      .child(&icons::symbolic_image(&icons::symbolic(
+        "open-menu-symbolic",
+      )))
       .tooltip_text(self.texts.tr("action.menu"))
       .menu_model(&menus::menu(&self.texts, &menus::window_groups()))
       .css_classes(["files-menu"])
@@ -555,11 +560,17 @@ impl Window {
 
   fn new_pane(self: &Rc<Self>, place: Place) -> Rc<Pane> {
     let this = Rc::downgrade(self);
-    Pane::new(place, &self.texts, &self.preferences, move |pane, event| {
-      if let Some(window) = this.upgrade() {
-        window.pane_event(pane, event);
-      }
-    })
+    Pane::new(
+      place,
+      &self.texts,
+      &self.icons,
+      &self.preferences,
+      move |pane, event| {
+        if let Some(window) = this.upgrade() {
+          window.pane_event(pane, event);
+        }
+      },
+    )
   }
 
   pub fn add_tab(self: &Rc<Self>, place: Place, selected: Vec<PathBuf>) {
@@ -827,10 +838,11 @@ impl Window {
       self.window.change_action_state(name, &is_on.to_variant());
     }
     // The button shows the view it changes to.
-    self.view.set_icon_name(match preferences.view {
+    let view = match preferences.view {
       View::List => "view-grid-symbolic",
       View::Grid => "view-list-symbolic",
-    });
+    };
+    icons::set_button_icon(&self.view, view);
     self
       .places
       .widget()
@@ -847,6 +859,15 @@ impl Window {
       }
     }
     self.save();
+  }
+
+  /// Draws the icons again, in the colors of now.
+  pub fn draw_again(&self) {
+    for tab in &*self.tabs.borrow() {
+      for pane in &*tab.panes.borrow() {
+        pane.apply_preferences();
+      }
+    }
   }
 
   /// Gives a narrow window, such as a tiled one, to the files.

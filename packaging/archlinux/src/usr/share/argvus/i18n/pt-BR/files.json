@@ -167,5 +167,22 @@
   "status.free": "{size} livres",
   "status.items": "Itens: {count}",
   "status.selected": "Selecionados: {count}",
-  "trash.question": "Excluir permanentemente os itens da lixeira ({count})? Não é possível desfazer."
+  "trash.question": "Excluir permanentemente os itens da lixeira ({count})? Não é possível desfazer.",
+  "action.folder_color": "Cor desta pasta",
+  "action.folder_colors": "Cor de todas as pastas",
+  "color.default": "Padrão",
+  "color.theme": "Cor do tema",
+  "color.blue": "Azul",
+  "color.cyan": "Ciano",
+  "color.green": "Verde",
+  "color.yellow": "Amarelo",
+  "color.orange": "Laranja",
+  "color.red": "Vermelho",
+  "color.pink": "Rosa",
+  "color.purple": "Roxo",
+  "color.brown": "Marrom",
+  "color.gray": "Cinza",
+  "color.hint_own": "Só para as pastas selecionadas. Padrão segue a cor de todas as pastas.",
+  "color.hint_general": "Para todas as pastas sem cor própria. Padrão dá a cada tipo de pasta a sua cor.",
+  "notice.color_failed": "Não foi possível salvar a cor"
 }

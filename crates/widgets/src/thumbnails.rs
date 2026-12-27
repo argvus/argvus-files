@@ -119,6 +119,10 @@ pub fn read(path: &Path, side: i32) -> Option<gdk::Texture> {
   let largest = width.max(height).min(side);
   let image = Pixbuf::from_file_at_scale(&file, largest, largest, true).ok()?;
   let image = image.apply_embedded_orientation().unwrap_or(image);
+  texture_of(&image)
+}
+
+pub fn texture_of(image: &Pixbuf) -> Option<gdk::Texture> {
   let format = if image.has_alpha() {
     gdk::MemoryFormat::R8g8b8a8
   } else {

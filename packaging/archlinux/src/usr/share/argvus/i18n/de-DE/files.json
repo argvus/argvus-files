@@ -167,5 +167,22 @@
   "status.free": "{size} frei",
   "status.items": "Objekte: {count}",
   "status.selected": "Ausgewählt: {count}",
-  "trash.question": "Objekte im Papierkorb endgültig löschen ({count})? Das kann nicht rückgängig gemacht werden."
+  "trash.question": "Objekte im Papierkorb endgültig löschen ({count})? Das kann nicht rückgängig gemacht werden.",
+  "action.folder_color": "Farbe dieses Ordners",
+  "action.folder_colors": "Farbe aller Ordner",
+  "color.default": "Standard",
+  "color.theme": "Farbe des Designs",
+  "color.blue": "Blau",
+  "color.cyan": "Cyan",
+  "color.green": "Grün",
+  "color.yellow": "Gelb",
+  "color.orange": "Orange",
+  "color.red": "Rot",
+  "color.pink": "Rosa",
+  "color.purple": "Lila",
+  "color.brown": "Braun",
+  "color.gray": "Grau",
+  "color.hint_own": "Nur für die ausgewählten Ordner. Standard folgt der Farbe aller Ordner.",
+  "color.hint_general": "Für alle Ordner ohne eigene Farbe. Standard gibt jeder Ordnerart ihre Farbe.",
+  "notice.color_failed": "Die Farbe konnte nicht gespeichert werden"
 }

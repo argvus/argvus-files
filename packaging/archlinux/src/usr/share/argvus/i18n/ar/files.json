@@ -167,5 +167,22 @@
   "status.free": "المتاح: {size}",
   "status.items": "العناصر: {count}",
   "status.selected": "المحدد: {count}",
-  "trash.question": "هل تريد حذف عناصر سلة المهملات نهائيًا ({count})؟ لا يمكن التراجع عن ذلك."
+  "trash.question": "هل تريد حذف عناصر سلة المهملات نهائيًا ({count})؟ لا يمكن التراجع عن ذلك.",
+  "action.folder_color": "لون هذا المجلد",
+  "action.folder_colors": "لون كل المجلدات",
+  "color.default": "الافتراضي",
+  "color.theme": "لون السمة",
+  "color.blue": "أزرق",
+  "color.cyan": "سماوي",
+  "color.green": "أخضر",
+  "color.yellow": "أصفر",
+  "color.orange": "برتقالي",
+  "color.red": "أحمر",
+  "color.pink": "وردي",
+  "color.purple": "بنفسجي",
+  "color.brown": "بني",
+  "color.gray": "رمادي",
+  "color.hint_own": "للمجلدات المحددة فقط. يتبع الافتراضي لون كل المجلدات.",
+  "color.hint_general": "لكل المجلدات التي ليس لها لون خاص. يعطي الافتراضي كل نوع من المجلدات لونه.",
+  "notice.color_failed": "تعذر حفظ اللون"
 }

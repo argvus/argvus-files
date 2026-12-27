@@ -167,5 +167,22 @@
   "status.free": "{size} libres",
   "status.items": "Elementos: {count}",
   "status.selected": "Seleccionados: {count}",
-  "trash.question": "¿Eliminar permanentemente los elementos de la papelera ({count})? No se puede deshacer."
+  "trash.question": "¿Eliminar permanentemente los elementos de la papelera ({count})? No se puede deshacer.",
+  "action.folder_color": "Color de esta carpeta",
+  "action.folder_colors": "Color de todas las carpetas",
+  "color.default": "Predeterminado",
+  "color.theme": "Color del tema",
+  "color.blue": "Azul",
+  "color.cyan": "Cian",
+  "color.green": "Verde",
+  "color.yellow": "Amarillo",
+  "color.orange": "Naranja",
+  "color.red": "Rojo",
+  "color.pink": "Rosa",
+  "color.purple": "Morado",
+  "color.brown": "Marrón",
+  "color.gray": "Gris",
+  "color.hint_own": "Solo para las carpetas seleccionadas. Predeterminado sigue el color de todas las carpetas.",
+  "color.hint_general": "Para todas las carpetas sin color propio. Predeterminado da a cada tipo de carpeta su color.",
+  "notice.color_failed": "No se pudo guardar el color"
 }

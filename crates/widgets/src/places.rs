@@ -1,6 +1,7 @@
 //! The side list: recent files, usual folders, favorites and devices.
 
 use crate::controls::{icon_button, line};
+use crate::icons::{self, symbolic};
 use argvus_files_core::texts::Texts;
 use argvus_files_platform::bookmarks::{self, name_of};
 use gtk::prelude::*;
@@ -363,7 +364,7 @@ impl Inner {
 
   fn row_widget(self: &Rc<Self>, row: &Row) -> gtk::Box {
     let content = line(10);
-    let icon = gtk::Image::from_gicon(&row.icon);
+    let icon = icons::symbolic_image(&row.icon);
     icon.add_css_class("row-icon");
     content.append(&icon);
     content.append(
@@ -391,7 +392,6 @@ impl Inner {
 
 fn collect(names: &Names, monitor: &gio::VolumeMonitor, is_manager: bool) -> Vec<Row> {
   use glib::UserDirectory::{Desktop, Documents, Downloads, Music, Pictures, Videos};
-  let themed = |name: &str| gio::ThemedIcon::new(name).upcast::<gio::Icon>();
   let mut rows: Vec<Row> = Vec::new();
   let mut add = |section, icon: gio::Icon, name: String, place: Place, mount| {
     // A favorite may repeat a usual folder, and XDG folders may be the home.
@@ -406,12 +406,12 @@ fn collect(names: &Names, monitor: &gio::VolumeMonitor, is_manager: bool) -> Vec
     }
   };
   if let Some(recent) = &names.recent {
-    let icon = themed("document-open-recent-symbolic");
+    let icon = symbolic("document-open-recent-symbolic");
     add(Section::Usual, icon, recent.clone(), Place::Recent, None);
   }
   add(
     Section::Usual,
-    themed("user-home-symbolic"),
+    symbolic("user-home-symbolic"),
     names.home.clone(),
     Place::Folder(glib::home_dir()),
     None,
@@ -428,7 +428,7 @@ fn collect(names: &Names, monitor: &gio::VolumeMonitor, is_manager: bool) -> Vec
       let name = name_of(&path);
       add(
         Section::Usual,
-        themed(icon),
+        symbolic(icon),
         name,
         Place::Folder(path),
         None,
@@ -436,16 +436,16 @@ fn collect(names: &Names, monitor: &gio::VolumeMonitor, is_manager: bool) -> Vec
     }
   }
   if let Some(trash) = &names.trash {
-    let icon = themed("user-trash-symbolic");
+    let icon = symbolic("user-trash-symbolic");
     add(Section::Usual, icon, trash.clone(), Place::Trash, None);
   }
   for (path, name) in bookmarks::load() {
-    let icon = themed("folder-symbolic");
+    let icon = symbolic("folder-symbolic");
     add(Section::Favorites, icon, name, Place::Folder(path), None);
   }
   add(
     Section::Devices,
-    themed("drive-harddisk-symbolic"),
+    symbolic("drive-harddisk-symbolic"),
     names.system.clone(),
     Place::Folder("/".into()),
     None,
@@ -458,7 +458,7 @@ fn collect(names: &Names, monitor: &gio::VolumeMonitor, is_manager: bool) -> Vec
       let can_go = mount.can_eject() || mount.can_unmount();
       add(
         Section::Devices,
-        mount.symbolic_icon(),
+        icons::like(mount.symbolic_icon()),
         mount.name().into(),
         Place::Folder(path),
         can_go.then(|| mount.clone()),
@@ -470,7 +470,7 @@ fn collect(names: &Names, monitor: &gio::VolumeMonitor, is_manager: bool) -> Vec
       if volume.get_mount().is_none() && volume.can_mount() {
         rows.push(Row {
           section: Section::Devices,
-          icon: volume.symbolic_icon(),
+          icon: icons::like(volume.symbolic_icon()),
           name: volume.name().into(),
           target: Target::Volume(volume),
           mount: None,

@@ -167,5 +167,22 @@
   "status.free": "空き {size}",
   "status.items": "項目: {count}",
   "status.selected": "選択: {count}",
-  "trash.question": "ゴミ箱の項目 ({count}) を完全に削除しますか？元に戻せません。"
+  "trash.question": "ゴミ箱の項目 ({count}) を完全に削除しますか？元に戻せません。",
+  "action.folder_color": "このフォルダーの色",
+  "action.folder_colors": "すべてのフォルダーの色",
+  "color.default": "既定",
+  "color.theme": "テーマの色",
+  "color.blue": "青",
+  "color.cyan": "シアン",
+  "color.green": "緑",
+  "color.yellow": "黄",
+  "color.orange": "オレンジ",
+  "color.red": "赤",
+  "color.pink": "ピンク",
+  "color.purple": "紫",
+  "color.brown": "茶",
+  "color.gray": "グレー",
+  "color.hint_own": "選択したフォルダーだけに使います。「既定」はすべてのフォルダーの色に従います。",
+  "color.hint_general": "個別の色がないすべてのフォルダーに使います。「既定」はフォルダーの種類ごとの色になります。",
+  "notice.color_failed": "色を保存できませんでした"
 }

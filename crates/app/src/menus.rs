@@ -21,6 +21,8 @@ pub const SWITCHES: &[(Action, &str)] = &[
 pub struct Context {
   pub selected: usize,
   pub is_folder: bool,
+  /// Some of the chosen files are folders.
+  pub has_folders: bool,
   pub is_archive: bool,
   pub is_trash: bool,
   /// The open place is a folder where files can be created.
@@ -34,8 +36,8 @@ pub struct Context {
 pub fn files_groups(context: Context) -> Vec<Vec<Action>> {
   use Action::{
     Compress, Copy, CopyPath, CopyToOther, Cut, Delete, Duplicate, EmptyTrash, Extract, Favorite,
-    MoveToOther, NewFile, NewFolder, Open, OpenTab, OpenWindow, OpenWith, Paste, PasteLink,
-    Preview, Properties, Rename, Restore, SelectAll, Terminal, Trash, Undo,
+    FolderColor, MoveToOther, NewFile, NewFolder, Open, OpenTab, OpenWindow, OpenWith, Paste,
+    PasteLink, Preview, Properties, Rename, Restore, SelectAll, Terminal, Trash, Undo,
   };
   if context.is_trash {
     return if context.selected > 0 {
@@ -76,7 +78,11 @@ pub fn files_groups(context: Context) -> Vec<Vec<Action>> {
   if context.is_archive {
     change.push(Extract);
   }
-  groups.extend([change, vec![Trash, Delete], vec![Properties]]);
+  let mut about = vec![Properties];
+  if context.has_folders {
+    about.insert(0, FolderColor);
+  }
+  groups.extend([change, vec![Trash, Delete], about]);
   groups
 }
 
@@ -111,14 +117,15 @@ fn item(texts: &Texts, action: Action) -> gio::MenuItem {
 /// The menu of the window.
 pub fn window_groups() -> Vec<Vec<Action>> {
   use Action::{
-    About, Commands, FoldersFirst, Hidden, KeepTabs, NewFile, NewFolder, NewTab, NewWindow, Places,
-    Redo, Split, Terminal, Undo, View, ZoomIn, ZoomOut, ZoomReset,
+    About, Commands, FolderColors, FoldersFirst, Hidden, KeepTabs, NewFile, NewFolder, NewTab,
+    NewWindow, Places, Redo, Split, Terminal, Undo, View, ZoomIn, ZoomOut, ZoomReset,
   };
   vec![
     vec![NewTab, NewWindow, NewFolder, NewFile],
     vec![Undo, Redo],
     vec![View, Hidden, FoldersFirst, Places, Split, KeepTabs],
     vec![ZoomIn, ZoomOut, ZoomReset],
+    vec![FolderColors],
     vec![Terminal],
     vec![Commands, About],
   ]
@@ -131,6 +138,7 @@ mod tests {
   const FILES: Context = Context {
     selected: 1,
     is_folder: false,
+    has_folders: false,
     is_archive: false,
     is_trash: false,
     has_folder: true,
@@ -146,8 +154,10 @@ mod tests {
     assert!(!has(FILES, Action::Extract));
     let folder = Context {
       is_folder: true,
+      has_folders: true,
       ..FILES
     };
+    assert!(has(folder, Action::FolderColor) && !has(FILES, Action::FolderColor));
     assert!(has(folder, Action::OpenTab) && !has(folder, Action::OpenWith));
     let trash = Context {
       is_trash: true,

@@ -1,5 +1,6 @@
 //! Small widgets shared by the parts of a window.
 
+use crate::icons::{symbolic, symbolic_image};
 use gtk::prelude::*;
 
 pub fn column(spacing: i32) -> gtk::Box {
@@ -46,7 +47,7 @@ pub fn button(text: &str, on_click: impl Fn() + 'static) -> gtk::Button {
 /// A button without text; `name` is shown on hover and read aloud.
 pub fn icon_button(icon: &str, name: &str, on_click: impl Fn() + 'static) -> gtk::Button {
   let button = gtk::Button::builder()
-    .icon_name(icon)
+    .child(&symbolic_image(&symbolic(icon)))
     .tooltip_text(name)
     // A click leaves the keyboard with the files.
     .focus_on_click(false)

@@ -1,6 +1,6 @@
 //! A file together with its media type, which decides its icon and filter.
 
-use argvus_files_core::entry::{Entry, Link, read_folder, read_whole_folder};
+use argvus_files_core::entry::{Entry, read_folder, read_whole_folder};
 use argvus_files_core::filter::Filter;
 use gio::glib;
 use gio::prelude::*;
@@ -44,16 +44,6 @@ impl Item {
           || gio::content_type_from_mime_type(mime)
             .is_some_and(|wanted| gio::content_type_is_a(&self.content_type, &wanted))
       })
-  }
-
-  pub fn icon(&self) -> gio::Icon {
-    if self.entry.is_folder {
-      return gio::ThemedIcon::new("folder-symbolic").upcast();
-    }
-    if self.entry.link == Link::Broken || gio::content_type_is_unknown(&self.content_type) {
-      return gio::ThemedIcon::new("text-x-generic-symbolic").upcast();
-    }
-    gio::content_type_get_symbolic_icon(&self.content_type)
   }
 }
 

@@ -167,5 +167,22 @@
   "status.free": "{size} libres",
   "status.items": "Éléments : {count}",
   "status.selected": "Sélectionnés : {count}",
-  "trash.question": "Supprimer définitivement les éléments de la corbeille ({count}) ? Cette action est irréversible."
+  "trash.question": "Supprimer définitivement les éléments de la corbeille ({count}) ? Cette action est irréversible.",
+  "action.folder_color": "Couleur de ce dossier",
+  "action.folder_colors": "Couleur de tous les dossiers",
+  "color.default": "Par défaut",
+  "color.theme": "Couleur du thème",
+  "color.blue": "Bleu",
+  "color.cyan": "Cyan",
+  "color.green": "Vert",
+  "color.yellow": "Jaune",
+  "color.orange": "Orange",
+  "color.red": "Rouge",
+  "color.pink": "Rose",
+  "color.purple": "Violet",
+  "color.brown": "Marron",
+  "color.gray": "Gris",
+  "color.hint_own": "Seulement pour les dossiers sélectionnés. Par défaut suit la couleur de tous les dossiers.",
+  "color.hint_general": "Pour tous les dossiers sans couleur propre. Par défaut donne à chaque type de dossier sa couleur.",
+  "notice.color_failed": "Impossible d’enregistrer la couleur"
 }

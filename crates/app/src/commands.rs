@@ -3,21 +3,26 @@
 use crate::actions::Action;
 use crate::clipboard::{self, Files};
 use crate::menus;
-use crate::pages::{command_list, failures, open_with, preview, properties, rename};
+use crate::pages::{command_list, failures, folder_color, open_with, preview, properties, rename};
 use crate::pane::is_same_disk;
 use crate::window::{Window, is_folder};
+use argvus_files_core::folder_colors::FolderColor;
 use argvus_files_core::name;
-use argvus_files_core::operation::{self, Answer, Conflict, Decision, Reason, Report, Transfer};
+use argvus_files_core::operation::{
+  self, Answer, Conflict, Decision, Done, Reason, Report, Transfer,
+};
 use argvus_files_core::settings::View;
 use argvus_files_platform::item::{Item, Trashed};
 use argvus_files_platform::job::Task;
 use argvus_files_platform::{archive, bookmarks, launch, trash};
 use argvus_files_widgets::controls::{button, column, paragraph};
+use argvus_files_widgets::icons::Icons;
 use argvus_files_widgets::places::Place;
 use async_channel::Sender;
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
 use std::ffi::{OsStr, OsString};
+use std::io;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::rc::Rc;
@@ -40,7 +45,7 @@ impl Window {
     let has_files = !selected.is_empty() && !is_trash;
     match action {
       Action::Open => !selected.is_empty(),
-      Action::OpenTab | Action::OpenWindow => {
+      Action::OpenTab | Action::OpenWindow | Action::FolderColor => {
         !is_trash && selected.iter().any(|item| item.entry.is_folder)
       }
       Action::OpenWith
@@ -116,6 +121,8 @@ impl Window {
       Action::OpenWith => self.choose_application(),
       Action::Preview => self.preview(),
       Action::Properties => self.show_properties(),
+      Action::FolderColor => self.choose_folder_color(),
+      Action::FolderColors => self.choose_general_color(),
       Action::Terminal => self.open_terminal(),
       Action::NewFolder => self.ask_new(true),
       Action::NewFile => self.ask_new(false),
@@ -328,7 +335,7 @@ impl Window {
       .focusable(true)
       .build();
     self.show_page(&item.entry.label, &frame);
-    preview::show(&frame, &self.texts, &item);
+    preview::show(&frame, &self.texts, &self.icons, &item);
     frame.grab_focus();
   }
 
@@ -394,6 +401,60 @@ impl Window {
     self.show_page(&self.texts.tr("action.properties"), &page.root);
     self.page_cancel.replace(Some(page.cancel));
     page.root.child_focus(gtk::DirectionType::TabForward);
+  }
+
+  /// A color for the chosen folders alone.
+  fn choose_folder_color(self: &Rc<Self>) {
+    let folders = self.selected_folders();
+    let mut own = folders.iter().map(|folder| self.icons.own_color(folder));
+    let first = own.next().flatten();
+    let colors = folder_color::Colors {
+      current: first.filter(|_| own.all(|color| color == first)),
+      default: self.icons.general_color(),
+    };
+    self.show_colors(
+      "action.folder_color",
+      "color.hint_own",
+      &colors,
+      move |icons, color| icons.give_color(&folders, color),
+    );
+  }
+
+  /// A color for every folder without its own.
+  fn choose_general_color(self: &Rc<Self>) {
+    let colors = folder_color::Colors {
+      current: self.icons.general_color(),
+      default: None,
+    };
+    self.show_colors(
+      "action.folder_colors",
+      "color.hint_general",
+      &colors,
+      Icons::set_general_color,
+    );
+  }
+
+  fn show_colors(
+    self: &Rc<Self>,
+    title: &str,
+    hint: &str,
+    colors: &folder_color::Colors,
+    save: impl Fn(&Icons, Option<FolderColor>) -> io::Result<()> + 'static,
+  ) {
+    let this = Rc::downgrade(self);
+    let (page, list) = folder_color::page(&self.texts, &self.icons, hint, colors, move |color| {
+      let Some(window) = this.upgrade() else { return };
+      window.close_page();
+      if let Err(error) = save(&window.icons, color) {
+        log::warn!("the colors of the folders were not saved: {error}");
+        window.show_notice(&window.texts.tr("notice.color_failed"));
+      }
+      window.draw_again();
+    });
+    self.show_page(&self.texts.tr(title), &page);
+    // Goes to the chosen color. Focus given to the color itself would leave the
+    // list without the place the arrow keys start from.
+    list.child_focus(gtk::DirectionType::TabForward);
   }
 
   fn show_commands(self: &Rc<Self>) {
@@ -468,6 +529,16 @@ impl Window {
     }
     if taken_back.is_none() {
       self.redo.borrow_mut().clear();
+    }
+    match task {
+      Task::Transfer {
+        kind: Transfer::Move,
+        ..
+      }
+      | Task::MoveExactly(_)
+      | Task::Rename(_) => self.icons.follow(&report.done),
+      Task::Delete(_) => self.icons.forget(&report.done),
+      _ => {}
     }
     let targets: Vec<_> = match task {
       Task::Trash(_) | Task::Delete(_) | Task::Discard(_) => Vec::new(),
@@ -834,6 +905,11 @@ impl Window {
         };
         let renamed = operation::rename(&path, &name);
         window.named(renamed.map(|new| {
+          window.icons.follow(&[Done {
+            source: path.clone(),
+            target: new.clone(),
+            has_replaced: false,
+          }]);
           let back = Task::MoveExactly(vec![(new.clone(), path.clone())]);
           (new, back)
         }));
@@ -1050,6 +1126,7 @@ impl Window {
     let context = menus::Context {
       selected: selected.len(),
       is_folder: selected.iter().all(|item| item.entry.is_folder),
+      has_folders: selected.iter().any(|item| item.entry.is_folder),
       is_archive: !selected.is_empty() && self.can_run(Action::Extract),
       is_trash: pane.place() == Place::Trash,
       has_folder: pane.folder().is_some(),
@@ -1149,7 +1226,14 @@ impl Window {
     let popover = gtk::PopoverMenu::from_model(Some(menu));
     popover.set_parent(parent);
     popover.set_has_arrow(false);
-    popover.set_halign(gtk::Align::Start);
+    // Beside the point the menu slides up to fit the screen. Below or above it,
+    // it would be cut to the space that is left there.
+    popover.set_position(if parent.direction() == gtk::TextDirection::Rtl {
+      gtk::PositionType::Left
+    } else {
+      gtk::PositionType::Right
+    });
+    popover.set_valign(gtk::Align::Start);
     // Whole pixels are enough to place a menu.
     #[expect(clippy::cast_possible_truncation)]
     popover.set_pointing_to(Some(&gdk::Rectangle::new(at.0 as i32, at.1 as i32, 1, 1)));

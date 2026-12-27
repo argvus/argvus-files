@@ -167,5 +167,22 @@
   "status.free": "{size} খালি",
   "status.items": "আইটেম: {count}",
   "status.selected": "নির্বাচিত: {count}",
-  "trash.question": "ট্র্যাশের আইটেম ({count}) স্থায়ীভাবে মুছবেন? এটি ফেরানো যাবে না।"
+  "trash.question": "ট্র্যাশের আইটেম ({count}) স্থায়ীভাবে মুছবেন? এটি ফেরানো যাবে না।",
+  "action.folder_color": "এই ফোল্ডারের রঙ",
+  "action.folder_colors": "সব ফোল্ডারের রঙ",
+  "color.default": "ডিফল্ট",
+  "color.theme": "থিমের রঙ",
+  "color.blue": "নীল",
+  "color.cyan": "সায়ান",
+  "color.green": "সবুজ",
+  "color.yellow": "হলুদ",
+  "color.orange": "কমলা",
+  "color.red": "লাল",
+  "color.pink": "গোলাপি",
+  "color.purple": "বেগুনি",
+  "color.brown": "বাদামি",
+  "color.gray": "ধূসর",
+  "color.hint_own": "শুধু নির্বাচিত ফোল্ডারের জন্য। ডিফল্ট সব ফোল্ডারের রঙ অনুসরণ করে।",
+  "color.hint_general": "নিজস্ব রঙ নেই এমন সব ফোল্ডারের জন্য। ডিফল্ট প্রতিটি ধরনের ফোল্ডারকে তার রঙ দেয়।",
+  "notice.color_failed": "রঙ সংরক্ষণ করা যায়নি"
 }
