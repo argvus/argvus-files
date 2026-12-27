@@ -6,6 +6,7 @@ argvus
 argvus-files
 ATOD
 avif
+bsdtar
 Canin
 checkdepends
 chrono
@@ -32,6 +33,7 @@ harddisk
 heic
 heif
 hexpand
+libarchive
 libfakeroot
 libheif
 lsign
@@ -47,7 +49,6 @@ nodeps
 NOPASSWD
 optdepends
 ORBITBITS
-orbitbits
 pacman
 pango
 pipefail
@@ -61,12 +62,12 @@ pkgname
 pkgrel
 pkgver
 popdown
-rubberband
 prelight
 premultiplied
 printsrcinfo
 ratatui
 repo
+rubberband
 serde
 shellcheck
 softprops
@@ -78,6 +79,7 @@ streetsidesoftware
 subsec
 subsecs
 subtag
+Superfile
 textview
 thiserror
 trunc
