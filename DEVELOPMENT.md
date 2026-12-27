@@ -13,20 +13,23 @@ crates/
             panes, the keys of the list in `press`), pane.rs (one folder on
             screen), commands.rs (what each command does), jobs.rs (queue of
             operations), clipboard.rs (formats of the clipboard), pages/ (the
-            command list, preview, properties, batch rename, open with and
-            failures)
+            command list, preview, properties, batch rename, open with, folder
+            color and failures)
   core/     argvus-files-core: no GTK. entry.rs (what a folder holds, order),
             filter.rs, name.rs (new names, typed paths), request.rs (what an
             application asks the chooser), settings.rs (chooser state),
-            preferences.rs (manager state), state_file.rs (TOML files),
+            preferences.rs (manager state), folder_colors.rs (folder colors
+            and their palettes), state_file.rs (TOML files),
             operation.rs (copy, move, link, delete), history.rs (places
             visited), batch_rename.rs, search.rs, texts.rs (translations)
   platform/ argvus-files-platform: no GTK, uses GIO. item.rs (a file with its
-            media type), job.rs (Task and its thread), archive.rs (bsdtar),
+            media type), icon.rs (names of the drawings), job.rs (Task and
+            its thread), archive.rs (bsdtar),
             trash.rs, bookmarks.rs (gtk-3.0/bookmarks), launch.rs (other
             applications and terminals)
   widgets/  argvus-files-widgets: GTK 4 parts that show folders. folder_view.rs
-            (list and grid), item.rs, places.rs, path_bar.rs, thumbnails.rs,
+            (list and grid), icons.rs (drawings and folder colors), item.rs,
+            places.rs, path_bar.rs, thumbnails.rs,
             prompt.rs, controls.rs, style.rs, watch.rs, recent.rs
   portal/   argvus-files-portal (binary xdg-desktop-portal-argvus): the D-Bus
             service and the chooser
@@ -153,7 +156,19 @@ Favorite folders are not in this file. They go to `gtk-3.0/bookmarks` under the 
 
 Keys: `view` (`list` or `grid`), `shows_hidden`, `last_folder` and `sort` (a table with `by` and `is_descending`).
 
+### `folder-colors.toml` (`folder_colors.rs`)
+
+Keys: `general` (the color of all folders; missing for Default) and the table `folders`, which maps the path of each folder with its own color to a color name such as `blue`. `FolderColors::change` reads the file again before it writes, because another window may have changed it. `follow` moves the colors with the folders that ARGVUS Files moved, undo included, and `forget` drops the colors of folders deleted for good.
+
 To add a saved setting: add a field with its default to the struct, use it in the window, and document it in the README.
+
+## Drawings
+
+- The drawings are in `packaging/archlinux/src/usr/share/argvus/files/icons/{dark,light,symbolic}`, installed to `/usr/share/argvus/files/icons`. `ARGVUS_FILES_ICONS_DIR` replaces that folder, and `.cargo/config.toml` sets it to this tree for `cargo run` and `cargo test`. The `dark` or `light` set is chosen from the brightness of the theme background.
+- The name of a drawing is the media type in lower case, with `-` in place of `/` and `.` (`application/pdf` is `application-pdf.svg`). `crates/platform/src/icon.rs` chooses the names and `crates/widgets/src/icons.rs` draws them. Folders use fixed names: the usual ones (`USUAL_FOLDERS` in `icon.rs`), `folder.svg`, `folder-locked.svg` for a folder that cannot be read, and the others. A name with no drawing goes to the next name, and then to `unknown.svg`. When no drawing exists, the icon of the system theme is used.
+- `crates/core/src/folder_colors.rs` has the palettes and `recolor`, which recolors the SVG. Each folder drawing uses the tones of one palette. `recolor` finds that palette from its two middle tones (the third and fourth of the five), so keep the palette's tones in new folder drawings.
+- In symbolic drawings, every shape drawn with a line needs `class="transparent-fill foreground-stroke"`. Otherwise GTK fills it.
+- `packaging/archlinux/src/usr/share/argvus/files/icons/CREDITS` names the third-party marks and their licenses. Add an entry there for any new third-party drawing.
 
 ## Translations
 

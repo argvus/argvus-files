@@ -31,6 +31,8 @@ Open ARGVUS Files from the application menu, or run `argvus-files` in a terminal
 - Compress to `zip`, `tar.zst`, `tar.gz`, `tar.xz` or `7z`. Extract any archive that `bsdtar` can read.
 - Undo and redo. Each stack keeps up to 100 steps while the window is open.
 - Favorite folders, in the same list as GTK applications.
+- Own drawings for files and folders: colored ones for dark and light themes, and symbolic ones in the theme color for the side list and the buttons. Folders with usual names (such as Documents, Downloads, `.git` or Projects) have their own drawing, and a folder you cannot read shows a lock. When a drawing is missing, the icon of the system theme is used.
+- Colors for folders (see [Folder colors](#folder-colors)).
 - An optional "Reopen the last tabs" switch in the window menu. When it is on and no folder is given on the command line, the folders of the tabs of the last window open again, as far as they still exist.
 - A list of all commands with their keys (`F1` or `Ctrl+Shift+P`).
 
@@ -139,6 +141,14 @@ argvus-files --help
 
 Each folder opens in a tab. With no folder, the home folder opens, or, when "Reopen the last tabs" is on, the saved folders of the last window (only those that still exist). If none of them exists, the home folder opens. Without `--split`, the folders open as tabs.
 
+### Folder colors
+
+"Color of this folder" changes the color of the chosen folders. It is in the context menu of one or more folders, and in the command list (`F1`). "Color of all folders" changes the color of every folder that has no color of its own. It is in the window menu, and in the command list. Both offer the theme color, ten colors and Default.
+
+A folder is shown in the first of these that is set: its own color, the color of all folders, and its drawn color. Default removes the choice. The colors are saved in `$XDG_STATE_HOME/argvus/files/folder-colors.toml`.
+
+A color follows a folder that is renamed or moved in ARGVUS Files, and undo takes the color back with it. If another program moves or renames the folder, it goes back to the color of all folders. Other open windows show a change when they open again.
+
 ## File chooser
 
 The window that applications show to open or save files. It runs only when an application asks for a file through the portal, so there is no window to start by hand.
@@ -150,6 +160,7 @@ The window that applications show to open or save files. It runs only when an ap
 - Filters by pattern and by media type, and extra choices that the application adds under the files, such as checkboxes and menus.
 - Read-only option when the application opens files.
 - Folder list that follows the changes of the folder, with hidden files, sort by name, size or date, and list or grid view with thumbnails.
+- The same drawings and folder colors as the file manager.
 - Search in the folder by typing a name, recent files, bookmarks from `gtk-3.0/bookmarks`, mounted devices, and a path typed by hand.
 - New folder, and the folders above the open one click away.
 - Keyboard and mouse. The keys are listed in [Keys of the chooser](#keys-of-the-chooser).
@@ -252,6 +263,7 @@ The package installs:
 - `/usr/bin/argvus-files`, the file manager, and its bash, zsh and fish completions;
 - `/usr/share/applications/org.argvus.Files.desktop`, the icons under `/usr/share/icons/hicolor/`, and `/usr/share/metainfo/org.argvus.Files.metainfo.xml`;
 - `/usr/lib/xdg-desktop-portal-argvus`, the file chooser, with its D-Bus service file `org.freedesktop.impl.portal.desktop.argvus.service`, the systemd user unit `xdg-desktop-portal-argvus.service` and the portal description `argvus.portal`;
+- the drawings of files and folders under `/usr/share/argvus/files/icons/` (`dark`, `light` and `symbolic`), with the `CREDITS` file of their third-party marks;
 - the interface catalogs under `/usr/share/argvus/i18n/<locale>/files.json`.
 
 Nothing is started by hand for the chooser: `xdg-desktop-portal` starts it through D-Bus when an application asks for a file.
@@ -269,10 +281,11 @@ To use the chooser, a portal configuration must prefer it. `argvus-portal` provi
 ```text
 $XDG_STATE_HOME/argvus/files/manager.toml   (default: ~/.local/state/argvus/files/manager.toml)
 $XDG_STATE_HOME/argvus/files/chooser.toml   (default: ~/.local/state/argvus/files/chooser.toml)
+$XDG_STATE_HOME/argvus/files/folder-colors.toml (default: ~/.local/state/argvus/files/folder-colors.toml)
 $XDG_CONFIG_HOME/gtk-3.0/bookmarks          (default: ~/.config/gtk-3.0/bookmarks)
 ```
 
-The file manager keeps its view, the hidden-files choice, folders first, the zoom, the places and their width, the sort order, the last folders of the tabs, and the option to show the last tabs again when no folder is given. It writes the file when you change a setting and when the window closes. Favorite folders are added to and removed from `gtk-3.0/bookmarks`, the file that GTK applications share.
+The file manager keeps its view, the hidden-files choice, folders first, the zoom, the places and their width, the sort order, the last folders of the tabs, and the option to show the last tabs again when no folder is given. It writes the file when you change a setting and when the window closes. Favorite folders are added to and removed from `gtk-3.0/bookmarks`, the file that GTK applications share. The folder colors are kept in `folder-colors.toml`, which both the file manager and the file chooser read.
 
 The file chooser keeps the view, the hidden-files choice, the sort order and the last folder in `chooser.toml`. It is written when the user changes the view, the hidden files or the sort, and when a file is chosen. The chooser writes nothing else. It creates a folder only when the user asks for a new folder, and the application writes the file it saved.
 
