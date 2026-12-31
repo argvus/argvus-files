@@ -90,3 +90,4 @@ williamcanin
 xalign
 zst
 rustix
+gvfs
