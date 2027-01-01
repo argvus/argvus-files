@@ -108,7 +108,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-config"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-i18n-core",
  "argvus-loading-theme-core",
@@ -123,7 +123,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-files"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-files-core",
  "argvus-files-platform",
@@ -140,7 +140,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-files-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-i18n-core",
  "log",
@@ -153,7 +153,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-files-platform"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-files-core",
  "async-channel",
@@ -165,7 +165,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-files-portal"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-files-core",
  "argvus-files-platform",
@@ -180,7 +180,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-files-widgets"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-files-core",
  "argvus-files-platform",
@@ -193,21 +193,21 @@ dependencies = [
 
 [[package]]
 name = "argvus-i18n-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "serde_json",
 ]
 
 [[package]]
 name = "argvus-loading-theme-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-theme-core",
 ]
 
 [[package]]
 name = "argvus-theme"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-theme-core",
  "ratatui",
@@ -218,7 +218,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-theme-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -230,7 +230,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-theme-selector"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-config",
  "argvus-i18n-core",
